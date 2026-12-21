@@ -29,6 +29,8 @@ fi
 PASSWORD="$(cat "$PASS_FILE")"
 
 mkdir -p "$DATA_DIR"
+printf '%s\n' "$PASSWORD" > "$DATA_DIR/webtop-password.txt"
+chmod 600 "$DATA_DIR/webtop-password.txt" 2>/dev/null || true
 docker rm -f "$NAME" >/dev/null 2>&1 || true
 
 echo "==> Запускаем webtop (в первый раз образ скачивается несколько минут)..."
@@ -52,7 +54,7 @@ echo " 1) Откройте вкладку Ports (рядом с Terminal)."
 echo " 2) Нажмите на значок браузера у порта 3000."
 echo "    Получится ссылка https://<имя-codespace>-3000.app.github.dev"
 echo " 3) Войдите: логин $USER_NAME , пароль $PASSWORD"
-echo "    (пароль также сохранён в $PASS_FILE внутри Codespace)"
+echo "    (пароль также в .codespace-data/webtop-password.txt — виден в Проводнике VS Code)"
 echo
 echo " Доступ к порту держите приватным (не переключайте на Public):"
 echo " у webtop есть терминал с root внутри контейнера."
