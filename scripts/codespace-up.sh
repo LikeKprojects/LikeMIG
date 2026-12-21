@@ -48,7 +48,13 @@ if [ -z "$NODE_BIN" ]; then
 fi
 if [ -n "$NODE_BIN" ]; then
   pkill -f codespace-panel.mjs >/dev/null 2>&1 || true
-  nohup "$NODE_BIN" "$PWD/scripts/codespace-panel.mjs" > "$DATA_DIR/panel.log" 2>&1 &
+  # setsid — новая сессия, чтобы панель не умерла вместе с postStartCommand
+  if command -v setsid >/dev/null 2>&1; then
+    setsid "$NODE_BIN" "$PWD/scripts/codespace-panel.mjs" </dev/null > "$DATA_DIR/panel.log" 2>&1 &
+  else
+    nohup "$NODE_BIN" "$PWD/scripts/codespace-panel.mjs" </dev/null > "$DATA_DIR/panel.log" 2>&1 &
+  fi
+  disown >/dev/null 2>&1 || true
 else
   echo "Node не найден — панель на порту 8080 не запущена." >&2
 fi
