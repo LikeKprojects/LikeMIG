@@ -2,11 +2,11 @@
 // LikeMIG — панель нескольких ПК в одном GitHub Codespace.
 // Управляет контейнерами webtop cloudpc-*: список, создание, стоп/запуск, удаление.
 // Запуск: node scripts/codespace-panel.mjs  (порт 8080, переопределяется PANEL_PORT)
-import http from 'node:http';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
-import fs from 'node:fs';
-import path from 'node:path';
+import http from 'http';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
+import fs from 'fs';
+import path from 'path';
 
 const execFileAsync = promisify(execFile);
 const PORT = Number(process.env.PANEL_PORT || 8080);
