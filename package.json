@@ -1,0 +1,15 @@
+{
+  "name": "cloud-pc",
+  "version": "1.0.0",
+  "description": "CloudPC — панель управления персональными облачными ПК (веб-десктоп в браузере) на своём сервере",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/smoke.mjs"
+  }
+}

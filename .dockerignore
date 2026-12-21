@@ -1,0 +1,9 @@
+.git
+data
+.env
+node_modules
+.office-verify
+tests
+cloud-pc.html
+*.log
+.DS_Store

@@ -1,0 +1,20 @@
+{
+  "name": "CloudPC — бесплатный webtop в Codespaces",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [3000, 3001],
+  "portsAttributes": {
+    "3000": {
+      "label": "CloudPC — рабочий стол (открыть в браузере)",
+      "onAutoForward": "notify"
+    },
+    "3001": {
+      "label": "CloudPC — HTTPS напрямую",
+      "onAutoForward": "ignore"
+    }
+  },
+  "postStartCommand": "bash scripts/codespace-up.sh",
+  "remoteUser": "vscode"
+}

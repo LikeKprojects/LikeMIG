@@ -1,0 +1,33 @@
+# CloudPC — панель управления персональными облачными ПК.
+# Запуск: docker compose up -d --build
+#
+# ВАЖНО (безопасность): монтирование /var/run/docker.sock даёт контейнеру panel
+# управление Docker на хосте (фактически root-доступ к хосту). Используйте это
+# только на доверенном личном сервере, не выставляйте панель в открытый интернет
+# без HTTPS-реверс-прокси с авторизацией.
+#
+# Порты облачных ПК публикуются на 127.0.0.1 (CLOUDPC_BIND) — снаружи к ним
+# не попасть напрямую. Для доступа из интернета поставьте перед панелью и ПК
+# реверс-прокси с HTTPS и авторизацией (SWAG / nginx / Caddy + basic auth/OAuth)
+# и настройте файрвол.
+
+services:
+  panel:
+    build: .
+    container_name: cloudpc-panel
+    ports:
+      - "8080:8080"
+    environment:
+      CLOUDPC_HOST: 0.0.0.0
+      CLOUDPC_PORT: 8080
+      CLOUDPC_DATA_DIR: /app/data
+      CLOUDPC_BIND: 127.0.0.1
+      # Необязательный токен администратора для защиты API (панель должна его передавать):
+      # CLOUDPC_ADMIN_TOKEN: "замените-на-длинный-случайный-токен"
+      # Необязательный внешний адрес для ссылок на ПК:
+      # CLOUDPC_PUBLIC_HOST: "cloud.example.com"
+      # CLOUDPC_PUBLIC_SCHEME: "https"
+    volumes:
+      - ./data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped

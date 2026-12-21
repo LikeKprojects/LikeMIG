@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudPC — мой облачный ПК</title>
+<meta name="description" content="CloudPC — панель персональных облачных ПК: свой рабочий стол в браузере, интернет и GPU-тариф.">
+<meta name="theme-color" content="#05080f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c9cff'/%3E%3Cpath d='M9 21a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 20.4 11a4 4 0 0 1 .3 8z' fill='none' stroke='%23061021' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>:root{
+  --bg:#05080f;
+  --surface:rgba(16,24,44,.72);
+  --surface2:rgba(24,34,62,.6);
+  --line:rgba(140,165,255,.14);
+  --line-strong:rgba(140,165,255,.3);
+  --text:#eef2ff;
+  --muted:#98a5c8;
+  --dim:#6d7a9e;
+  --accent:#7c9cff;
+  --accent2:#4fe0d0;
+  --violet:#a78bfa;
+  --ok:#3ddc97;
+  --warn:#ffc857;
+  --danger:#ff6b81;
+  --font:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono","Consolas","SFMono-Regular",ui-monospace,Menlo,monospace;
+  --radius:18px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;font-family:var(--font);color:var(--text);line-height:1.5;
+  background:
+    radial-gradient(1100px 620px at 88% -12%,rgba(124,156,255,.22),transparent 62%),
+    radial-gradient(900px 520px at -8% 22%,rgba(79,224,208,.11),transparent 58%),
+    var(--bg);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(140,165,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,165,255,.05) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 85% 55% at 50% 0%,#000 15%,transparent 78%);
+  mask-image:radial-gradient(ellipse 85% 55% at 50% 0%,#000 15%,transparent 78%);
+}
+header,main,footer{position:relative;z-index:1}
+[hidden]{display:none !important}
+img,svg{display:block}
+a{color:var(--accent2)}
+button,input{font:inherit}
+code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 14px;border-radius:10px;background:#0b1224;color:var(--text);border:1px solid var(--line-strong);text-decoration:none;transition:top .15s}
+.skip:focus{top:12px}
+.wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+.ic{width:16px;height:16px;flex:none}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+::selection{background:rgba(124,156,255,.4)}
+
+/* Topbar */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  border-bottom:1px solid rgba(140,165,255,.08);
+  background:rgba(5,8,15,.72);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:10px 0;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:700;font-size:19px;letter-spacing:-.01em}
+.brand .logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#7c9cff,#4fe0d0);color:#061021;box-shadow:0 6px 22px rgba(124,156,255,.35)}
+.brand .logo .ic{width:20px;height:20px}
+.brand b{color:#9db4ff;font-weight:750}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mode{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+  font-size:12.5px;font-weight:600;border:1px solid var(--line);background:rgba(16,24,44,.6);color:var(--muted);white-space:nowrap;
+}
+.mode i{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
+.mode.demo i{background:var(--warn);box-shadow:0 0 0 3px rgba(255,200,87,.16)}
+.mode.sdemo i{background:var(--accent2);box-shadow:0 0 0 3px rgba(79,224,208,.16)}
+.mode.docker i{background:var(--ok);box-shadow:0 0 0 3px rgba(61,220,151,.16)}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:9px 14px;border-radius:11px;border:1px solid transparent;
+  font-size:13.5px;font-weight:650;line-height:1.2;cursor:pointer;text-decoration:none;white-space:nowrap;
+  transition:transform .15s ease,filter .15s ease,border-color .15s ease,background .15s ease;
+}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+.btn-primary{color:#041022;background:linear-gradient(135deg,#a8bcff,#6f92ff 46%,#4fe0d0 128%);box-shadow:0 8px 24px -12px rgba(124,156,255,.8)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-ghost{color:var(--text);background:rgba(124,156,255,.06);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--line-strong);background:rgba(124,156,255,.13)}
+.btn-danger{color:#ffb9c3;background:rgba(255,107,129,.1);border-color:rgba(255,107,129,.35)}
+.btn-danger:hover{background:rgba(255,107,129,.18)}
+.icon-btn{
+  width:36px;height:36px;display:inline-grid;place-items:center;flex:none;border-radius:10px;
+  border:1px solid var(--line);background:rgba(16,24,44,.5);color:var(--muted);cursor:pointer;
+  transition:border-color .15s ease,color .15s ease,background .15s ease;
+}
+.icon-btn:hover{color:var(--text);border-color:var(--line-strong);background:rgba(124,156,255,.1)}
+.icon-btn.danger:hover{color:#ffb3be;border-color:rgba(255,107,129,.45);background:rgba(255,107,129,.1)}
+.icon-btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* Hero */
+.hero{padding:40px 0 14px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:34px;align-items:end}
+.eyebrow{margin:0 0 12px;font-size:13px;font-weight:650;letter-spacing:.02em;color:var(--accent2)}
+.hero h1{margin:0 0 14px;font-size:clamp(29px,4.1vw,46px);line-height:1.06;font-weight:750;letter-spacing:-.025em}
+.grad{background:linear-gradient(100deg,#b7c6ff 0%,#7c9cff 38%,#4fe0d0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0;max-width:57ch;color:var(--muted);font-size:15.5px;line-height:1.6}
+.mode-note{
+  margin:16px 0 0;padding:10px 13px;border-radius:11px;max-width:60ch;
+  font-size:13px;line-height:1.5;color:#c3cff0;
+  border:1px solid var(--line);background:rgba(12,19,38,.65);
+}
+.free-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.free-pill{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;color:#b9e9e2;background:rgba(79,224,208,.08);border:1px solid rgba(79,224,208,.22)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{
+  padding:15px 16px;border-radius:14px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(19,28,54,.72),rgba(10,15,30,.72));
+  min-width:0;
+}
+.kpi-num{display:block;font:700 27px/1 var(--mono);letter-spacing:-.02em;color:#dfe7ff}
+.kpi-label{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 16px}
+.search{position:relative;flex:1 1 230px;min-width:0;max-width:350px}
+.search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
+.search input{
+  width:100%;padding:10px 12px 10px 36px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(10,16,32,.82);color:var(--text);font-size:14px;
+}
+.search input::placeholder{color:#5f6d92}
+.search input:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(79,224,208,.14)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(10,16,32,.5);
+  color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:color .15s,border-color .15s,background .15s;
+}
+.chip:hover{color:var(--text);border-color:var(--line-strong)}
+.chip[aria-pressed="true"]{color:#041022;background:linear-gradient(135deg,#a8bcff,#4fe0d0);border-color:transparent}
+.count{margin-left:auto;color:var(--dim);font-size:13px;white-space:nowrap}
+
+/* Grid & cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.card{
+  position:relative;min-width:0;padding:18px;border-radius:var(--radius);overflow:hidden;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(21,31,60,.74),rgba(9,14,28,.9));
+  box-shadow:0 18px 40px -28px rgba(0,0,0,.9);
+  transition:border-color .18s ease,transform .18s ease;
+  animation:card-in .34s ease both;
+}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,rgba(124,156,255,.6),transparent);opacity:.65}
+.card.gpu::before{background:linear-gradient(90deg,transparent,#a78bfa,#4fe0d0,transparent);opacity:1}
+.card:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+@keyframes card-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card-top{display:flex;align-items:center;gap:12px}
+.avatar{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;
+  font-weight:750;font-size:17px;color:#061021;letter-spacing:-.01em;
+}
+.who{min-width:0;flex:1}
+.pc-name{font-weight:650;font-size:16px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user{font-size:12.5px;color:var(--muted);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badges{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.plan{
+  padding:3px 8px;border-radius:7px;font-size:11px;font-weight:750;letter-spacing:.05em;
+  color:#c9d6ff;background:rgba(124,156,255,.14);border:1px solid rgba(124,156,255,.3);
+}
+.plan.gpu{color:#e0d4ff;background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.42)}
+.tag-demo{padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:650;color:var(--warn);background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.28)}
+.status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 11px;font-size:13px}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#d6e0fb}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+.dot.running{background:var(--ok);box-shadow:0 0 0 4px rgba(61,220,151,.14);animation:pulse 2.6s ease-in-out infinite}
+.dot.stopped{background:#5c6a8e}
+.dot.error{background:var(--danger);box-shadow:0 0 0 4px rgba(255,107,129,.14)}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(61,220,151,0)}}
+.port{color:var(--dim);font-family:var(--mono);font-size:12px;white-space:nowrap}
+.specs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 11px}
+.tag{padding:4px 9px;border-radius:8px;background:rgba(124,156,255,.08);border:1px solid rgba(124,156,255,.13);color:#aab7d9;font-size:12px;white-space:nowrap}
+.addr{
+  display:flex;align-items:center;gap:8px;min-width:0;padding:9px 11px;border-radius:10px;
+  background:rgba(4,8,18,.72);border:1px solid rgba(140,165,255,.09);
+  font-family:var(--mono);font-size:12.5px;color:#aab8de;
+}
+.addr .ic{color:var(--dim)}
+.addr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-actions{display:flex;align-items:center;gap:8px;margin-top:14px}
+.card-actions .btn-open{flex:1;min-width:0}
+.btn .ic{width:15px;height:15px}
+
+/* Empty state */
+.empty{margin:8px 0 40px;padding:44px 24px;text-align:center;border:1px dashed var(--line-strong);border-radius:var(--radius);background:rgba(10,16,32,.45)}
+.empty h3{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}
+.empty p{margin:0 auto 18px;color:var(--muted);max-width:46ch;font-size:14px;line-height:1.55}
+
+/* Footer */
+.foot{margin-top:26px;border-top:1px solid rgba(140,165,255,.07);padding:30px 0 42px;color:var(--muted);font-size:12.5px;line-height:1.65}
+.foot p{margin:0 0 6px;max-width:88ch}
+.foot .foot-dim{color:var(--dim)}
+
+/* Dialogs */
+dialog{
+  border:1px solid var(--line-strong);border-radius:20px;background:#0b1224;color:var(--text);
+  padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:hidden;
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.92);
+}
+dialog::backdrop{background:rgba(3,6,14,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog[open]{display:flex;flex-direction:column}
+#preview-dialog{width:min(780px,calc(100vw - 24px))}
+#delete-dialog{width:min(460px,calc(100vw - 24px))}
+.dlg-head{padding:20px 22px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dlg-head h2{margin:0;font-size:19px;line-height:1.25;letter-spacing:-.01em}
+.dlg-sub{margin:5px 0 0;color:var(--muted);font-size:13.5px;line-height:1.45}
+.dlg-body{padding:16px 22px 4px;overflow:auto;min-height:0}
+.dlg-foot{padding:14px 22px 20px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.dlg-foot .spacer{flex:1}
+.dlg-close{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none}
+.dlg-close:hover{color:var(--text);border-color:var(--line-strong)}
+.dlg-close .ic{width:14px;height:14px}
+
+/* Forms */
+.field{display:block;margin:0 0 14px}
+.lbl{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:#c6d1f2}
+.input{
+  width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line);
+  background:rgba(5,9,20,.82);color:var(--text);font-size:14px;
+}
+.input::placeholder{color:#5f6d92}
+.input:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(79,224,208,.14)}
+.input[aria-invalid="true"]{border-color:var(--danger);box-shadow:0 0 0 3px rgba(255,107,129,.13)}
+.hint{display:block;margin-top:5px;font-size:12px;line-height:1.45;color:var(--dim)}
+.err{display:block;margin-top:5px;font-size:12.5px;line-height:1.45;color:#ff9dab}
+.form-err{margin:2px 0 12px;padding:9px 11px;border-radius:10px;font-size:13px;line-height:1.45;color:#ffb3be;background:rgba(255,107,129,.1);border:1px solid rgba(255,107,129,.3)}
+.check{display:flex;align-items:flex-start;gap:9px;margin:2px 0 12px;font-size:13.5px;color:#c6d1f2;line-height:1.45;cursor:pointer}
+.check input{width:16px;height:16px;margin:2px 0 0;accent-color:#4fe0d0;flex:none}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 8px}
+.plan-opt{
+  position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;padding:11px 12px;
+  border-radius:12px;border:1px solid var(--line);background:rgba(5,9,20,.55);cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.plan-opt input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.plan-opt:has(input:checked){border-color:rgba(79,224,208,.65);background:rgba(79,224,208,.09);box-shadow:inset 0 0 0 1px rgba(79,224,208,.25)}
+.plan-opt:has(input:focus-visible){outline:2px solid var(--accent2);outline-offset:2px}
+.plan-opt:has(input:disabled){opacity:.5;cursor:not-allowed}
+.plan-opt .pl{font-size:10.5px;font-weight:750;letter-spacing:.06em;color:var(--accent2)}
+.plan-opt b{display:block;font-size:13.5px;color:var(--text)}
+.plan-opt .plan-hint{display:block;font-size:11.5px;line-height:1.35;color:var(--muted)}
+.plan-opt.gpu:has(input:checked){border-color:rgba(167,139,250,.7);background:rgba(167,139,250,.1);box-shadow:inset 0 0 0 1px rgba(167,139,250,.28)}
+.plan-opt.gpu .pl{color:#c9b6ff}
+
+/* Preview desktop */
+.desk{
+  border-radius:14px;overflow:hidden;border:1px solid var(--line-strong);
+  background:radial-gradient(120% 95% at 18% 0%,#1d2d64 0%,#0c1433 46%,#070b18 100%);
+  aspect-ratio:16/9;display:flex;flex-direction:column;min-height:220px;
+}
+.desk-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;font-size:11.5px;color:#c9d4f8;background:rgba(4,7,16,.55);border-bottom:1px solid rgba(140,165,255,.1)}
+.desk-top .dtime{font-family:var(--mono)}
+.desk-top .dleft{display:flex;align-items:center;gap:7px}
+.desk-top .dleft i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.desk-body{position:relative;flex:1;display:flex;gap:10px;padding:12px 12px 46px;min-height:0}
+.win{min-width:0;background:rgba(8,13,28,.88);border:1px solid rgba(140,165,255,.2);border-radius:10px;overflow:hidden;font-size:11.5px;box-shadow:0 12px 30px -18px #000}
+.win-main{flex:1.1}
+.win-term{flex:1;background:rgba(4,7,15,.94)}
+.win-bar{display:flex;align-items:center;gap:5px;padding:6px 9px;background:rgba(124,156,255,.08);border-bottom:1px solid rgba(140,165,255,.12);font-size:11px;color:#b9c6ee}
+.win-bar i{width:7px;height:7px;border-radius:50%;background:#ff6b81;flex:none}
+.win-bar i:nth-child(2){background:#ffc857}
+.win-bar i:nth-child(3){background:#3ddc97}
+.win-bar span{margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.win-in{padding:10px 12px}
+.win-in h4{margin:0 0 4px;font-size:13px;color:#eef2ff}
+.win-in p{margin:0 0 6px;color:#a9b6da;line-height:1.45}
+.win-term pre{margin:0;padding:9px 11px;font:11px/1.55 var(--mono);color:#a7f3d0;white-space:pre-wrap;word-break:break-word}
+.dock{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:7px;padding:6px 9px;border-radius:12px;background:rgba(5,9,20,.75);border:1px solid rgba(140,165,255,.18)}
+.dock span{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:750;color:#061021}
+.dock .dk1{background:linear-gradient(135deg,#9db4ff,#6f92ff)}
+.dock .dk2{background:linear-gradient(135deg,#4fe0d0,#37b6aa)}
+.dock .dk3{background:linear-gradient(135deg,#c4b5fd,#8b6cf0)}
+
+.pv-meta{display:grid;gap:6px;margin:14px 0 0}
+.pv-cred{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 11px;border-radius:10px;background:rgba(4,8,18,.65);border:1px solid rgba(140,165,255,.1);font-size:12.5px}
+.pv-cred .k{flex:none;width:62px;color:var(--dim)}
+.pv-cred code{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c8d5fb}
+.pv-cred .icon-btn{width:28px;height:28px;margin-left:auto;border-radius:8px}
+.pv-cred .icon-btn .ic{width:14px;height:14px}
+.pv-note{margin:12px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.pv-off{font-size:12.5px;color:var(--warn);line-height:1.45}
+
+/* Toasts */
+.toasts{position:fixed;right:16px;bottom:16px;z-index:100;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 32px));pointer-events:none}
+.toast{
+  padding:11px 14px;border-radius:12px;font-size:13px;line-height:1.45;color:#e7edff;
+  background:rgba(14,22,44,.96);border:1px solid var(--line-strong);box-shadow:0 18px 40px -18px rgba(0,0,0,.9);
+  animation:toast-in .22s ease both;
+}
+.toast.error{border-color:rgba(255,107,129,.5);color:#ffc3cc;background:rgba(38,14,24,.97)}
+.toast.out{opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+@keyframes toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Responsive */
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:22px;padding-top:30px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .hero{padding-top:24px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .toolbar{gap:8px}
+  .search{flex-basis:100%;max-width:none}
+  .count{margin-left:0}
+  .plans{grid-template-columns:1fr}
+  .dlg-head{padding:16px 16px 0}
+  .dlg-body{padding:12px 16px 2px}
+  .dlg-foot{padding:12px 16px 16px}
+  .topbar-in{min-height:56px}
+  .brand-text{font-size:18px}
+  .btn{padding:9px 12px}
+}
+@media (max-width:520px){
+  .desk{aspect-ratio:auto;height:280px}
+  .win-term{display:none}
+  .hero h1{font-size:29px}
+  .top-actions{gap:6px}
+  .mode{font-size:11.5px;padding:5px 9px}
+  #btn-new{padding:9px 11px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+  .card:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.7 8.9 4 4 0 0 1 17.5 18z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><rect x="9.4" y="10.8" width="5.2" height="4" rx="1" fill="currentColor" /></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></g></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></g></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6" /><path d="M20 4l-9 9" /><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" /></g></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" /></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" /></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /><path d="M10 11v6M14 11v6" /></g></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></g></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></g></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#" aria-label="CloudPC — наверх">
+      <span class="logo"><svg class="ic" aria-hidden="true"><use href="#i-cloud" /></svg></span>
+      <span class="brand-text">Cloud<b>PC</b></span>
+    </a>
+    <div class="top-actions">
+      <span id="mode-badge" class="mode" title="Режим работы панели"><i></i><span id="mode-text">Проверяем сервер…</span></span>
+      <button type="button" id="btn-settings" class="icon-btn" aria-label="Настройки подключения" title="Настройки подключения"><svg class="ic" aria-hidden="true"><use href="#i-gear" /></svg></button>
+      <button type="button" id="btn-new" class="btn btn-primary"><svg class="ic" aria-hidden="true"><use href="#i-plus" /></svg>Новый ПК</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Персональный компьютер в браузере</p>
+      <h1 id="hero-title">Твой <span class="grad">облачный ПК</span> — в одном окне браузера</h1>
+      <p class="lead">Рабочий стол Ubuntu, терминал и браузер — с любого устройства. Каждый экземпляр отдельный: свой порт, своя учётная запись, свои файлы. Бесплатно: демо, Docker на своём ПК или GitHub Codespaces. Видеокарта — только на GPU-сервере.</p>
+      <p id="mode-note" class="mode-note">Проверяем подключение к серверу…</p>
+      <div class="free-row" aria-label="Бесплатные варианты запуска">
+        <span class="free-pill">0 ₽ · демо в браузере</span>
+        <span class="free-pill">0 ₽ · Docker на своём ПК</span>
+        <span class="free-pill">0 ₽ · Codespaces, с лимитом часов</span>
+      </div>
+    </div>
+    <div class="kpis" aria-label="Сводка по облачным ПК">
+      <div class="kpi"><span class="kpi-num" id="kpi-total">—</span><span class="kpi-label">Всего ПК</span></div>
+      <div class="kpi"><span class="kpi-num" id="kpi-running">—</span><span class="kpi-label">Работают</span></div>
+      <div class="kpi"><span class="kpi-num" id="kpi-gpu">—</span><span class="kpi-label">С GPU</span></div>
+      <div class="kpi"><span class="kpi-num" id="kpi-stopped">—</span><span class="kpi-label">Остановлены</span></div>
+    </div>
+  </section>
+
+  <section class="toolbar" aria-label="Поиск и фильтр">
+    <label class="search">
+      <span class="sr-only">Поиск по пользователю, названию ПК или адресу</span>
+      <svg class="ic" aria-hidden="true"><use href="#i-search" /></svg>
+      <input type="search" id="search" placeholder="Поиск: имя, ПК или адрес" autocomplete="off">
+    </label>
+    <div class="chips" role="group" aria-label="Фильтр по состоянию">
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">Все</button>
+      <button type="button" class="chip" data-filter="running" aria-pressed="false">Работают</button>
+      <button type="button" class="chip" data-filter="stopped" aria-pressed="false">Остановлены</button>
+      <button type="button" class="chip" data-filter="gpu" aria-pressed="false">С GPU</button>
+    </div>
+    <span id="count" class="count" aria-live="polite"></span>
+  </section>
+
+  <section id="grid" class="grid" aria-label="Мои облачные ПК"></section>
+
+  <section id="empty" class="empty" hidden>
+    <h3 id="empty-title">Пока нет ни одного облачного ПК</h3>
+    <p id="empty-text">Создайте первый — он появится здесь и откроется в браузере.</p>
+    <button type="button" id="empty-cta" class="btn btn-primary"><svg class="ic" aria-hidden="true"><use href="#i-plus" /></svg>Создать первый ПК</button>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p><b>CloudPC</b> — открытый проект (MIT). Панель работает в демо-режиме прямо в браузере, а с сервером <code>node server.mjs</code> и Docker поднимает настоящие рабочие столы webtop.</p>
+    <p class="foot-dim">Честно о бесплатном: демо и Docker на своём ПК — 0 ₽; GitHub Codespaces — бесплатные часы с лимитом и без GPU; постоянный облачный ПК с видеокартой — платный GPU-сервер у провайдера.</p>
+  </div>
+</footer>
+
+<dialog id="create-dialog" aria-labelledby="create-title">
+  <form id="create-form" novalidate>
+    <div class="dlg-head">
+      <div>
+        <h2 id="create-title">Новый облачный ПК</h2>
+        <p class="dlg-sub">Отдельный рабочий стол, свой порт и учётная запись.</p>
+      </div>
+      <button type="button" class="dlg-close" data-close="" aria-label="Закрыть окно создания"><svg class="ic" aria-hidden="true"><use href="#i-close" /></svg></button>
+    </div>
+    <div class="dlg-body">
+      <label class="field" for="field-user">
+        <span class="lbl">Имя пользователя</span>
+        <input class="input" id="field-user" name="user" type="text" inputmode="latin" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" placeholder="например, ivan" aria-describedby="hint-user err-user">
+        <span class="hint" id="hint-user">2–24 символа: латиница, цифры, дефис или подчёркивание. Первый символ — буква или цифра.</span>
+        <span class="err" id="err-user" hidden></span>
+      </label>
+      <label class="field" for="field-pcname">
+        <span class="lbl">Название ПК <span class="hint" style="display:inline">(необязательно)</span></span>
+        <input class="input" id="field-pcname" name="pcName" type="text" autocomplete="off" maxlength="60" placeholder="Например, Рабочий ПК" aria-describedby="err-pcname">
+        <span class="err" id="err-pcname" hidden></span>
+      </label>
+      <div class="lbl" id="plans-label">Конфигурация</div>
+      <div class="plans" role="radiogroup" aria-labelledby="plans-label">
+        <label class="plan-opt">
+          <input type="radio" name="plan" value="cpu-2" data-cpu="2" data-ram="4" checked>
+          <span class="pl">CPU</span>
+          <b>Старт</b>
+          <span class="plan-hint">2 vCPU · 4 ГБ ОЗУ</span>
+        </label>
+        <label class="plan-opt">
+          <input type="radio" name="plan" value="cpu-4" data-cpu="4" data-ram="8">
+          <span class="pl">CPU</span>
+          <b>Комфорт</b>
+          <span class="plan-hint">4 vCPU · 8 ГБ ОЗУ</span>
+        </label>
+        <label class="plan-opt gpu">
+          <input type="radio" name="plan" value="gpu" data-cpu="4" data-ram="8">
+          <span class="pl">GPU</span>
+          <b>С видеокартой</b>
+          <span class="plan-hint">4 vCPU · 8 ГБ · видеокарта</span>
+        </label>
+      </div>
+      <p class="hint" id="plan-note">В демо-режиме GPU-план — симуляция. Настоящая видеокарта появляется только на сервере с GPU.</p>
+      <p class="form-err" id="err-form" hidden></p>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-ghost" data-close="">Отмена</button>
+      <button type="submit" class="btn btn-primary" id="btn-create"><svg class="ic" aria-hidden="true"><use href="#i-plus" /></svg>Создать ПК</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="delete-dialog" aria-labelledby="delete-title">
+  <div class="dlg-head">
+    <div>
+      <h2 id="delete-title">Удалить облачный ПК?</h2>
+      <p class="dlg-sub" id="del-sub">Вы собираетесь удалить ПК.</p>
+    </div>
+  </div>
+  <div class="dlg-body">
+    <p class="pv-note">Экземпляр <strong id="del-name">—</strong> будет удалён вместе с контейнером и файлами внутри. Это действие нельзя отменить.</p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn btn-ghost" id="btn-cancel-delete">Оставить</button>
+    <button type="button" class="btn btn-danger" id="btn-confirm-delete"><svg class="ic" aria-hidden="true"><use href="#i-trash" /></svg>Удалить ПК</button>
+  </div>
+</dialog>
+
+<dialog id="preview-dialog" aria-labelledby="pv-title">
+  <div class="dlg-head">
+    <div>
+      <h2 id="pv-title">Рабочий стол</h2>
+      <p class="dlg-sub" id="pv-sub">—</p>
+    </div>
+    <button type="button" class="dlg-close" data-close="" aria-label="Закрыть окно рабочего стола"><svg class="ic" aria-hidden="true"><use href="#i-close" /></svg></button>
+  </div>
+  <div class="dlg-body">
+    <div class="desk" aria-hidden="true">
+      <div class="desk-top">
+        <span class="dleft"><i></i>CloudPC OS</span>
+        <span class="dtime" id="pv-clock">00:00</span>
+      </div>
+      <div class="desk-body">
+        <div class="win win-main">
+          <div class="win-bar"><i></i><i></i><i></i><span>Добро пожаловать</span></div>
+          <div class="win-in">
+            <h4>Привет, <span id="pv-user">@user</span></h4>
+            <p id="pv-specs">Ubuntu XFCE</p>
+            <p>Это предпросмотр интерфейса CloudPC. Настоящий рабочий стол откроется в браузере.</p>
+          </div>
+        </div>
+        <div class="win win-term">
+          <div class="win-bar"><i></i><i></i><i></i><span>Терминал</span></div>
+          <pre>user@cloudpc:~$ neofetch
+OS: Ubuntu XFCE
+Web: Selkies / webtop
+Net: интернет доступен
+GPU: по тарифу экземпляра</pre>
+        </div>
+        <div class="dock"><span class="dk1">F</span><span class="dk2">T</span><span class="dk3">W</span></div>
+      </div>
+    </div>
+    <div class="pv-meta">
+      <div class="pv-cred">
+        <span class="k">Адрес</span>
+        <code id="pv-url">—</code>
+        <button type="button" class="icon-btn" id="pv-copy-url" aria-label="Копировать адрес рабочего стола" title="Копировать адрес"><svg class="ic" aria-hidden="true"><use href="#i-copy" /></svg></button>
+      </div>
+      <div class="pv-cred"><span class="k">Логин</span><code id="pv-login">—</code></div>
+      <div class="pv-cred" id="pv-pass-row" hidden><span class="k">Пароль</span><code id="pv-pass">—</code></div>
+    </div>
+    <p class="pv-note" id="pv-note">—</p>
+  </div>
+  <div class="dlg-foot">
+    <span class="spacer"></span>
+    <span class="pv-off" id="pv-link-off" hidden>Открыть рабочий стол можно после запуска сервера с Docker</span>
+    <a class="btn btn-primary" id="pv-link" href="#" target="_blank" rel="noopener noreferrer" hidden><svg class="ic" aria-hidden="true"><use href="#i-open" /></svg>Открыть рабочий стол</a>
+    <button type="button" class="btn btn-ghost" data-close="">Закрыть</button>
+  </div>
+</dialog>
+
+<dialog id="settings-dialog" aria-labelledby="set-title">
+  <div class="dlg-head">
+    <div>
+      <h2 id="set-title">Подключение к серверу</h2>
+      <p class="dlg-sub">По умолчанию панель работает в демо-режиме в этом браузере.</p>
+    </div>
+    <button type="button" class="dlg-close" data-close="" aria-label="Закрыть настройки"><svg class="ic" aria-hidden="true"><use href="#i-close" /></svg></button>
+  </div>
+  <div class="dlg-body">
+    <label class="field" for="set-base">
+      <span class="lbl">Адрес сервера CloudPC</span>
+      <input class="input" id="set-base" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:8080">
+      <span class="hint">Пусто — тот же адрес, с которого открыта панель. Если панель открыта как файл, укажите адрес запущенного сервера, например http://localhost:8080.</span>
+    </label>
+    <label class="field" for="set-token">
+      <span class="lbl">Токен администратора</span>
+      <input class="input" id="set-token" type="password" autocomplete="off" spellcheck="false" placeholder="необязательно">
+      <span class="hint">Нужен, только если на сервере задан CLOUDPC_ADMIN_TOKEN.</span>
+    </label>
+    <label class="check" for="set-force-demo">
+      <input type="checkbox" id="set-force-demo">
+      <span>Всегда работать в демо-режиме и не подключаться к серверу</span>
+    </label>
+    <p class="form-err" id="err-settings" hidden></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn btn-ghost" id="btn-reset-demo" title="Вернуть три демонстрационных ПК">Сбросить демо-данные</button>
+    <span class="spacer"></span>
+    <button type="button" class="btn btn-ghost" data-close="">Отмена</button>
+    <button type="button" class="btn btn-primary" id="btn-save-settings">Сохранить и подключиться</button>
+  </div>
+</dialog>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<script>(function () {
+  'use strict';
+
+  var LS_DEMO = 'cloudpc:demo:v1';
+  var LS_SET = 'cloudpc:settings:v1';
+  var DEMO_LIMIT = 10;
+  var PORT_START = 3001;
+  var PORT_END = 3099;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  var store = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    del: function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  var state = {
+    mode: 'demo',
+    serverMode: null,
+    gpuAvailable: true,
+    instances: [],
+    filter: 'all',
+    query: '',
+    base: '',
+    token: '',
+    forceDemo: false,
+    busy: {},
+    pendingDelete: null,
+    previewId: null,
+    creating: false
+  };
+  var previewTimer = null;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+
+  function svgIcon(name) {
+    var s = document.createElement('span');
+    s.className = 'ic-wrap';
+    s.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"></use></svg>';
+    return s.firstChild;
+  }
+
+  function isBusy(id) { return !!state.busy[id]; }
+
+  /* ---------- settings & storage ---------- */
+
+  function loadSettings() {
+    var s = null;
+    try { s = JSON.parse(store.get(LS_SET) || 'null'); } catch (e) { s = null; }
+    state.base = s && typeof s.base === 'string' ? s.base.replace(/\/+$/, '') : '';
+    state.token = s && typeof s.token === 'string' ? s.token : '';
+    state.forceDemo = !!(s && s.forceDemo);
+  }
+
+  function saveSettings() {
+    store.set(LS_SET, JSON.stringify({ base: state.base, token: state.token, forceDemo: state.forceDemo }));
+  }
+
+  function seedDemo() {
+    var now = Date.now();
+    return [
+      { id: 'demo-alice', user: 'alice', pcName: 'Дизайн-студия', plan: 'gpu', cpu: 4, ramGb: 8, os: 'Ubuntu XFCE', status: 'running', port: 3001, url: 'http://localhost:3001', containerId: null, createdAt: new Date(now - 172800000).toISOString(), demo: true, password: null },
+      { id: 'demo-maks', user: 'maks', pcName: 'Учёба и код', plan: 'cpu', cpu: 2, ramGb: 4, os: 'Ubuntu XFCE', status: 'running', port: 3002, url: 'http://localhost:3002', containerId: null, createdAt: new Date(now - 86400000).toISOString(), demo: true, password: null },
+      { id: 'demo-guest', user: 'guest', pcName: 'Песочница', plan: 'cpu', cpu: 1, ramGb: 2, os: 'Ubuntu XFCE', status: 'stopped', port: 3003, url: 'http://localhost:3003', containerId: null, createdAt: new Date(now - 18000000).toISOString(), demo: true, password: null }
+    ];
+  }
+
+  function isInstance(i) {
+    return !!(i && typeof i.id === 'string' && typeof i.user === 'string' && typeof i.port === 'number');
+  }
+
+  function loadDemo() {
+    var raw = store.get(LS_DEMO);
+    if (raw) {
+      try {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length && arr.every(isInstance)) {
+          state.instances = arr.map(normalizeInstance);
+          return;
+        }
+      } catch (e) { /* ignore broken demo storage */ }
+    }
+    state.instances = seedDemo();
+  }
+
+  function normalizeInstance(i) {
+    var copy = {};
+    Object.keys(i).forEach(function (k) { copy[k] = i[k]; });
+    if (copy.status === 'creating') copy.status = 'running';
+    if (copy.status !== 'running' && copy.status !== 'stopped' && copy.status !== 'error') copy.status = 'stopped';
+    if (!copy.plan) copy.plan = 'cpu';
+    if (!copy.os) copy.os = 'Ubuntu XFCE';
+    return copy;
+  }
+
+  function persistDemo() {
+    var plain = state.instances.map(function (i) {
+      var c = {};
+      Object.keys(i).forEach(function (k) { c[k] = i[k]; });
+      c.password = null;
+      return c;
+    });
+    store.set(LS_DEMO, JSON.stringify(plain));
+  }
+
+  /* ---------- server API ---------- */
+
+  function apiFetch(path, opts) {
+    opts = opts || {};
+    var headers = { 'Accept': 'application/json' };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, opts.timeout || 9000);
+    return fetch(state.base + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body,
+      signal: ctrl.signal,
+      cache: 'no-store'
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        clearTimeout(timer);
+        if (!res.ok) {
+          var msg = data && data.error ? data.error : ('Сервер ответил ошибкой ' + res.status);
+          var err = new Error(msg);
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    }, function (err) {
+      clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function tryConnect() {
+    if (location.protocol === 'file:' && !state.base) return Promise.resolve(false);
+    return apiFetch('/api/instances', { timeout: 3000 }).then(function (data) {
+      if (!data || !Array.isArray(data.instances)) return false;
+      state.mode = 'server';
+      state.serverMode = data.mode === 'docker' ? 'docker' : 'demo';
+      state.gpuAvailable = data.gpuAvailable !== false;
+      state.instances = data.instances.filter(isInstance).map(normalizeInstance);
+      return true;
+    }).catch(function () { return false; });
+  }
+
+  function boot() {
+    loadSettings();
+    state.instances = [];
+    state.mode = 'demo';
+    state.serverMode = null;
+    state.gpuAvailable = true;
+    state.busy = {};
+    var attempt = state.forceDemo ? Promise.resolve(false) : tryConnect();
+    return attempt.then(function (connected) {
+      if (!connected) {
+        state.mode = 'demo';
+        state.serverMode = null;
+        state.gpuAvailable = true;
+        loadDemo();
+      }
+      renderAll();
+    });
+  }
+
+  /* ---------- mutation ---------- */
+
+  function validateUser(raw) {
+    var v = String(raw || '').trim().toLowerCase();
+    if (!v) return { ok: false, msg: 'Укажите имя пользователя.' };
+    if (!/^[a-z0-9][a-z0-9_-]{1,23}$/.test(v)) {
+      return { ok: false, msg: 'Нужно 2–24 символа: латиница, цифры, дефис или подчёркивание. Первый символ — буква или цифра.' };
+    }
+    return { ok: true, value: v };
+  }
+
+  function createInstance(payload) {
+    if (state.mode === 'server') {
+      return apiFetch('/api/instances', { method: 'POST', body: JSON.stringify(payload) }).then(function (data) {
+        if (!data || !data.instance) throw new Error('Сервер не вернул созданный ПК.');
+        var inst = normalizeInstance(data.instance);
+        state.instances.push(inst);
+        return inst;
+      });
+    }
+    if (state.instances.some(function (i) { return i.user === payload.user; })) {
+      return Promise.reject(new Error('Пользователь @' + payload.user + ' уже есть. Выберите другое имя.'));
+    }
+    if (state.instances.length >= DEMO_LIMIT) {
+      return Promise.reject(new Error('В демо-режиме можно создать не больше ' + DEMO_LIMIT + ' ПК. Удалите ненужный или запустите сервер.'));
+    }
+    var used = {};
+    state.instances.forEach(function (i) { used[i.port] = true; });
+    var port = PORT_START;
+    while (used[port] && port <= PORT_END) port++;
+    if (port > PORT_END) return Promise.reject(new Error('Свободные порты ' + PORT_START + '–' + PORT_END + ' закончились.'));
+    var inst = {
+      id: 'demo-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      user: payload.user,
+      pcName: payload.pcName,
+      plan: payload.plan,
+      cpu: payload.cpu,
+      ramGb: payload.ramGb,
+      os: 'Ubuntu XFCE',
+      status: 'running',
+      port: port,
+      url: 'http://localhost:' + port,
+      containerId: null,
+      createdAt: new Date().toISOString(),
+      demo: true,
+      password: null
+    };
+    state.instances.push(inst);
+    persistDemo();
+    return Promise.resolve(inst);
+  }
+
+  function toggleInstance(inst, action) {
+    if (isBusy(inst.id)) return Promise.resolve();
+    state.busy[inst.id] = true;
+    renderGrid();
+    var work;
+    if (state.mode === 'server') {
+      work = apiFetch('/api/instances/' + encodeURIComponent(inst.id) + '/' + action, { method: 'POST' }).then(function (data) {
+        if (data && data.instance) replaceInstance(normalizeInstance(data.instance));
+      });
+    } else {
+      inst.status = action === 'stop' ? 'stopped' : 'running';
+      persistDemo();
+      work = Promise.resolve();
+    }
+    return work.then(function () {
+      toast(action === 'stop' ? 'ПК @' + inst.user + ' остановлен' : 'ПК @' + inst.user + ' запущен');
+    }).catch(function (e) {
+      toast(e && e.message ? e.message : 'Не удалось выполнить действие', 'error');
+    }).then(function () {
+      delete state.busy[inst.id];
+      renderKpi();
+      renderGrid();
+    });
+  }
+
+  function replaceInstance(updated) {
+    for (var i = 0; i < state.instances.length; i++) {
+      if (state.instances[i].id === updated.id) { state.instances[i] = updated; return; }
+    }
+  }
+
+  function deleteInstance(inst) {
+    if (isBusy(inst.id)) return Promise.resolve();
+    state.busy[inst.id] = true;
+    var work;
+    if (state.mode === 'server') {
+      work = apiFetch('/api/instances/' + encodeURIComponent(inst.id), { method: 'DELETE' }).then(function () {
+        state.instances = state.instances.filter(function (i) { return i.id !== inst.id; });
+      });
+    } else {
+      state.instances = state.instances.filter(function (i) { return i.id !== inst.id; });
+      persistDemo();
+      work = Promise.resolve();
+    }
+    return work.then(function () {
+      toast('ПК @' + inst.user + ' удалён');
+    }).catch(function (e) {
+      toast(e && e.message ? e.message : 'Не удалось удалить ПК', 'error');
+    }).then(function () {
+      delete state.busy[inst.id];
+      renderAll();
+    });
+  }
+
+  /* ---------- toasts & copy ---------- */
+
+  function toast(text, kind) {
+    var box = $('#toasts');
+    if (!box) return;
+    while (box.children.length >= 4) box.removeChild(box.firstChild);
+    var t = el('div', 'toast' + (kind === 'error' ? ' error' : ''), text);
+    box.appendChild(t);
+    setTimeout(function () {
+      t.classList.add('out');
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 280);
+    }, 3800);
+  }
+
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast(okMsg || 'Скопировано');
+      }).catch(function () {
+        toast('Не удалось скопировать автоматически. Адрес: ' + text, 'error');
+      });
+    } else {
+      toast('Буфер обмена недоступен. Адрес: ' + text, 'error');
+    }
+  }
+
+  /* ---------- rendering ---------- */
+
+  function hueFor(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+    return h;
+  }
+
+  function statusLabel(st) {
+    if (st === 'running') return 'Работает';
+    if (st === 'stopped') return 'Остановлен';
+    if (st === 'creating') return 'Создаётся';
+    return 'Ошибка';
+  }
+
+  function makeCard(inst) {
+    var st = inst.status || 'stopped';
+    var busy = isBusy(inst.id);
+    var card = el('article', 'card' + (inst.plan === 'gpu' ? ' gpu' : ''));
+    card.dataset.user = inst.user;
+    card.dataset.id = inst.id;
+
+    var top = el('div', 'card-top');
+    var avatar = el('div', 'avatar', (inst.user || '?').charAt(0).toUpperCase());
+    var hue = hueFor(inst.user || '');
+    avatar.style.background = 'linear-gradient(135deg,hsl(' + hue + ' 80% 68%),hsl(' + ((hue + 48) % 360) + ' 74% 54%))';
+    var who = el('div', 'who');
+    who.appendChild(el('div', 'pc-name', inst.pcName || ('ПК ' + inst.user)));
+    who.appendChild(el('div', 'user', '@' + inst.user));
+    var badges = el('div', 'badges');
+    badges.appendChild(el('span', 'plan' + (inst.plan === 'gpu' ? ' gpu' : ''), inst.plan === 'gpu' ? 'GPU' : 'CPU'));
+    if (state.mode === 'server' && inst.demo) badges.appendChild(el('span', 'tag-demo', 'demo'));
+    top.appendChild(avatar);
+    top.appendChild(who);
+    top.appendChild(badges);
+    card.appendChild(top);
+
+    var statusRow = el('div', 'status-row');
+    var status = el('span', 'status');
+    status.appendChild(el('i', 'dot ' + (st === 'running' ? 'running' : st === 'error' ? 'error' : 'stopped')));
+    status.appendChild(el('span', 'status-text', statusLabel(st)));
+    statusRow.appendChild(status);
+    statusRow.appendChild(el('span', 'port', 'порт ' + inst.port));
+    card.appendChild(statusRow);
+
+    var specs = el('div', 'specs');
+    specs.appendChild(el('span', 'tag', inst.os || 'Ubuntu XFCE'));
+    specs.appendChild(el('span', 'tag', (inst.cpu || 2) + ' vCPU'));
+    specs.appendChild(el('span', 'tag', (inst.ramGb || 4) + ' ГБ ОЗУ'));
+    if (inst.plan === 'gpu') specs.appendChild(el('span', 'tag', 'видеокарта'));
+    card.appendChild(specs);
+
+    var addr = el('div', 'addr');
+    addr.appendChild(svgIcon('globe'));
+    addr.appendChild(el('span', '', inst.url || ('порт ' + inst.port)));
+    card.appendChild(addr);
+
+    var actions = el('div', 'card-actions');
+    var openBtn = el('button', 'btn btn-primary btn-open');
+    openBtn.type = 'button';
+    openBtn.disabled = busy;
+    openBtn.setAttribute('aria-label', 'Открыть рабочий стол @' + inst.user + ' — ' + (inst.pcName || ''));
+    openBtn.appendChild(svgIcon('open'));
+    openBtn.appendChild(document.createTextNode('Открыть'));
+    openBtn.addEventListener('click', function () { openPreview(inst.id); });
+
+    var toggleBtn = el('button', 'btn btn-ghost btn-toggle');
+    toggleBtn.type = 'button';
+    toggleBtn.disabled = busy;
+    toggleBtn.setAttribute('aria-label', (st === 'running' ? 'Остановить' : 'Запустить') + ' ПК @' + inst.user);
+    toggleBtn.appendChild(svgIcon(st === 'running' ? 'stop' : 'play'));
+    toggleBtn.appendChild(document.createTextNode(st === 'running' ? 'Стоп' : 'Запуск'));
+    toggleBtn.addEventListener('click', function () { toggleInstance(inst, st === 'running' ? 'stop' : 'start'); });
+
+    var delBtn = el('button', 'icon-btn danger btn-del');
+    delBtn.type = 'button';
+    delBtn.disabled = busy;
+    delBtn.title = 'Удалить ПК';
+    delBtn.setAttribute('aria-label', 'Удалить ПК @' + inst.user);
+    delBtn.appendChild(svgIcon('trash'));
+    delBtn.addEventListener('click', function () { askDelete(inst); });
+
+    actions.appendChild(openBtn);
+    actions.appendChild(toggleBtn);
+    actions.appendChild(delBtn);
+    card.appendChild(actions);
+    return card;
+  }
+
+  function visibleInstances() {
+    var list = state.instances.slice();
+    if (state.filter === 'running') list = list.filter(function (i) { return i.status === 'running'; });
+    if (state.filter === 'stopped') list = list.filter(function (i) { return i.status !== 'running'; });
+    if (state.filter === 'gpu') list = list.filter(function (i) { return i.plan === 'gpu'; });
+    var q = state.query.trim().toLowerCase();
+    if (q) {
+      list = list.filter(function (i) {
+        return (i.user + ' ' + (i.pcName || '') + ' ' + (i.url || '')).toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    list.sort(function (a, b) {
+      var r = (a.status === 'running' ? 0 : 1) - (b.status === 'running' ? 0 : 1);
+      if (r !== 0) return r;
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+    return list;
+  }
+
+  function renderGrid() {
+    var grid = $('#grid');
+    if (!grid) return;
+    var list = visibleInstances();
+    grid.textContent = '';
+    list.forEach(function (inst) { grid.appendChild(makeCard(inst)); });
+
+    var empty = $('#empty');
+    if (list.length === 0) {
+      empty.hidden = false;
+      if (state.instances.length === 0) {
+        $('#empty-title').textContent = 'Пока нет ни одного облачного ПК';
+        $('#empty-text').textContent = 'Создайте первый — он появится здесь и откроется в браузере. Это бесплатно: в демо-режиме данные хранятся только в этом браузере.';
+        $('#empty-cta').hidden = false;
+      } else {
+        $('#empty-title').textContent = 'Ничего не найдено';
+        $('#empty-text').textContent = 'Попробуйте изменить запрос или выбрать другой фильтр.';
+        $('#empty-cta').hidden = true;
+      }
+    } else {
+      empty.hidden = true;
+    }
+    var count = $('#count');
+    if (count) count.textContent = list.length + ' из ' + state.instances.length;
+  }
+
+  function renderKpi() {
+    var list = state.instances;
+    var running = list.filter(function (i) { return i.status === 'running'; }).length;
+    var gpu = list.filter(function (i) { return i.plan === 'gpu'; }).length;
+    $('#kpi-total').textContent = String(list.length);
+    $('#kpi-running').textContent = String(running);
+    $('#kpi-gpu').textContent = String(gpu);
+    $('#kpi-stopped').textContent = String(list.length - running);
+  }
+
+  function renderMode() {
+    var badge = $('#mode-badge');
+    var note = $('#mode-note');
+    badge.classList.remove('demo', 'sdemo', 'docker');
+    if (state.mode === 'demo') {
+      badge.classList.add('demo');
+      $('#mode-text').textContent = 'Демо-песочница';
+      note.textContent = 'Демо-режим: ПК живут только в этом браузере, ничего не занимают на диске и никуда не отправляются. Чтобы управлять настоящими рабочими столами, запустите сервер: node server.mjs → http://localhost:8080.';
+    } else if (state.serverMode === 'docker') {
+      badge.classList.add('docker');
+      $('#mode-text').textContent = 'Сервер · Docker';
+      note.textContent = 'Сервер подключён к Docker: каждый ПК — отдельный контейнер webtop со своим портом, учётной записью и папкой файлов. Интернет доступен внутри контейнера.';
+    } else {
+      badge.classList.add('sdemo');
+      $('#mode-text').textContent = 'Сервер · демо-режим';
+      note.textContent = 'Сервер запущен без Docker: ПК создаются как симуляция. Бесплатно поднять настоящие рабочие столы можно, установив Docker на свой ПК или запустив проект в GitHub Codespaces.';
+    }
+  }
+
+  function renderAll() {
+    renderMode();
+    renderKpi();
+    syncPlanAvailability();
+    renderGrid();
+  }
+
+  /* ---------- create dialog ---------- */
+
+  function syncPlanAvailability() {
+    var gpuInput = $('input[name="plan"][value="gpu"]');
+    if (!gpuInput) return;
+    var off = state.mode === 'server' && !state.gpuAvailable;
+    gpuInput.disabled = off;
+    var opt = gpuInput.closest('.plan-opt');
+    if (opt) {
+      opt.classList.toggle('disabled', off);
+      var hint = opt.querySelector('.plan-hint');
+      if (hint) hint.textContent = off ? 'Недоступно: на сервере нет GPU' : '4 vCPU · 8 ГБ · видеокарта';
+    }
+    if (off && gpuInput.checked) {
+      var cpu = $('input[name="plan"][value="cpu-2"]');
+      if (cpu) cpu.checked = true;
+    }
+    var note = $('#plan-note');
+    if (note) {
+      note.textContent = state.mode === 'server'
+        ? (off ? 'На этом сервере видеокарта не обнаружена — доступны CPU-конфигурации.' : 'Сервер видит GPU: план «С видеокартой» подключит её к контейнеру.')
+        : 'В демо-режиме GPU-план — симуляция. Настоящая видеокарта появляется только на сервере с GPU.';
+    }
+  }
+
+  function showFieldError(input, errEl, msg) {
+    if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (errEl) {
+      errEl.textContent = msg || '';
+      errEl.hidden = !msg;
+    }
+  }
+
+  function openCreate() {
+    var form = $('#create-form');
+    if (!form) return;
+    form.reset();
+    showFieldError($('#field-user'), $('#err-user'), '');
+    showFieldError($('#field-pcname'), $('#err-pcname'), '');
+    var errForm = $('#err-form');
+    errForm.hidden = true;
+    errForm.textContent = '';
+    syncPlanAvailability();
+    var dlg = $('#create-dialog');
+    if (!dlg.open) dlg.showModal();
+    $('#field-user').focus();
+  }
+
+  /* ---------- preview dialog ---------- */
+
+  function tickClock() {
+    var node = $('#pv-clock');
+    if (!node) return;
+    try {
+      node.textContent = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      node.textContent = '';
+    }
+  }
+
+  function openPreview(id) {
+    var inst = null;
+    for (var i = 0; i < state.instances.length; i++) {
+      if (state.instances[i].id === id) { inst = state.instances[i]; break; }
+    }
+    if (!inst) return;
+    state.previewId = id;
+    var demo = state.mode === 'demo' || !!inst.demo;
+    $('#pv-title').textContent = 'Рабочий стол · ' + (inst.pcName || ('ПК ' + inst.user));
+    $('#pv-sub').textContent = '@' + inst.user + ' · ' + (inst.os || 'Ubuntu XFCE') + ' · ' + (inst.plan === 'gpu' ? 'GPU' : 'CPU') + ' · ' + (inst.cpu || 2) + ' vCPU · ' + (inst.ramGb || 4) + ' ГБ ОЗУ';
+    $('#pv-user').textContent = '@' + inst.user;
+    $('#pv-specs').textContent = (inst.os || 'Ubuntu XFCE') + ' · ' + (inst.cpu || 2) + ' vCPU · ' + (inst.ramGb || 4) + ' ГБ ОЗУ · ' + (inst.plan === 'gpu' ? 'GPU' : 'CPU');
+    $('#pv-url').textContent = inst.url || ('порт ' + inst.port);
+    $('#pv-login').textContent = inst.user;
+    var passRow = $('#pv-pass-row');
+    if (inst.password) {
+      $('#pv-pass').textContent = inst.password;
+      passRow.hidden = false;
+    } else {
+      passRow.hidden = true;
+    }
+    var link = $('#pv-link');
+    var off = $('#pv-link-off');
+    if (demo) {
+      link.hidden = true;
+      link.setAttribute('href', '#');
+      off.hidden = false;
+      $('#pv-note').textContent = 'Это предпросмотр интерфейса. Настоящий рабочий стол появится после запуска сервера с Docker (бесплатно — на своём ПК или в GitHub Codespaces).';
+    } else {
+      link.href = inst.url || '#';
+      link.hidden = false;
+      off.hidden = true;
+      $('#pv-note').textContent = inst.status === 'running'
+        ? 'Рабочий стол откроется по ссылке в новой вкладке. Для входа используйте логин и пароль выше.'
+        : 'ПК остановлен: сначала нажмите «Запуск» в карточке, затем открывайте рабочий стол.';
+    }
+    tickClock();
+    if (previewTimer) clearInterval(previewTimer);
+    previewTimer = setInterval(tickClock, 20000);
+    var dlg = $('#preview-dialog');
+    if (!dlg.open) dlg.showModal();
+  }
+
+  /* ---------- delete & settings dialogs ---------- */
+
+  function askDelete(inst) {
+    state.pendingDelete = inst.id;
+    $('#del-name').textContent = (inst.pcName || ('ПК ' + inst.user)) + ' (@' + inst.user + ')';
+    $('#del-sub').textContent = 'Освободятся порт ' + inst.port + ' и имя @' + inst.user + '.';
+    var dlg = $('#delete-dialog');
+    if (!dlg.open) dlg.showModal();
+    $('#btn-cancel-delete').focus();
+  }
+
+  function openSettings() {
+    $('#set-base').value = state.base;
+    $('#set-token').value = state.token;
+    $('#set-force-demo').checked = state.forceDemo;
+    var err = $('#err-settings');
+    err.hidden = true;
+    err.textContent = '';
+    var dlg = $('#settings-dialog');
+    if (!dlg.open) dlg.showModal();
+    $('#set-base').focus();
+  }
+
+  function closeDialog(dlg) {
+    if (dlg && dlg.open) dlg.close();
+  }
+
+  /* ---------- events & init ---------- */
+
+  function bindEvents() {
+    var brand = $('.brand');
+    if (brand) brand.addEventListener('click', function (ev) { ev.preventDefault(); window.scrollTo(0, 0); });
+
+    $('#btn-new').addEventListener('click', openCreate);
+    $('#empty-cta').addEventListener('click', openCreate);
+    $('#btn-settings').addEventListener('click', openSettings);
+
+    $('#search').addEventListener('input', function () {
+      state.query = this.value || '';
+      renderGrid();
+    });
+
+    $$('.chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        state.filter = chip.getAttribute('data-filter') || 'all';
+        $$('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+        renderGrid();
+      });
+    });
+
+    $('#field-user').addEventListener('input', function () {
+      if (this.getAttribute('aria-invalid') === 'true') showFieldError(this, $('#err-user'), '');
+      $('#err-form').hidden = true;
+    });
+    $('#field-pcname').addEventListener('input', function () {
+      if ($('#err-pcname').hidden === false) showFieldError(this, $('#err-pcname'), '');
+    });
+
+    $('#create-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (state.creating) return;
+      var userInput = $('#field-user');
+      var pcInput = $('#field-pcname');
+      var res = validateUser(userInput.value);
+      showFieldError(userInput, $('#err-user'), res.ok ? '' : res.msg);
+      if (!res.ok) {
+        $('#err-form').hidden = true;
+        userInput.focus();
+        return;
+      }
+      var pcName = pcInput.value.trim();
+      if (pcName.length > 60) {
+        showFieldError(pcInput, $('#err-pcname'), 'Название ПК — не длиннее 60 символов.');
+        pcInput.focus();
+        return;
+      }
+      showFieldError(pcInput, $('#err-pcname'), '');
+      var picked = $('input[name="plan"]:checked');
+      var rawPlan = picked ? picked.value : 'cpu-2';
+      var payload = {
+        user: res.value,
+        pcName: pcName || ('ПК ' + res.value),
+        plan: rawPlan === 'gpu' ? 'gpu' : 'cpu',
+        cpu: Number(picked && picked.dataset.cpu) || 2,
+        ramGb: Number(picked && picked.dataset.ram) || 4
+      };
+      var errForm = $('#err-form');
+      errForm.hidden = true;
+      errForm.textContent = '';
+      state.creating = true;
+      var btn = $('#btn-create');
+      var oldLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Создаём…';
+      createInstance(payload).then(function (inst) {
+        closeDialog($('#create-dialog'));
+        toast('ПК @' + inst.user + ' создан');
+        renderAll();
+      }).catch(function (e) {
+        var msg = e && e.message ? e.message : 'Не удалось создать ПК';
+        errForm.textContent = msg;
+        errForm.hidden = false;
+        if (e && e.status === 409) showFieldError(userInput, $('#err-user'), msg);
+      }).then(function () {
+        state.creating = false;
+        btn.disabled = false;
+        btn.textContent = oldLabel;
+      });
+    });
+
+    $('#btn-cancel-delete').addEventListener('click', function () { closeDialog($('#delete-dialog')); });
+    $('#btn-confirm-delete').addEventListener('click', function () {
+      var inst = null;
+      for (var i = 0; i < state.instances.length; i++) {
+        if (state.instances[i].id === state.pendingDelete) { inst = state.instances[i]; break; }
+      }
+      closeDialog($('#delete-dialog'));
+      state.pendingDelete = null;
+      if (inst) deleteInstance(inst);
+    });
+
+    $('#pv-copy-url').addEventListener('click', function () {
+      copyText($('#pv-url').textContent, 'Адрес рабочего стола скопирован');
+    });
+
+    $('#btn-save-settings').addEventListener('click', function () {
+      var base = $('#set-base').value.trim().replace(/\/+$/, '');
+      var err = $('#err-settings');
+      if (base && !/^https?:\/\//i.test(base)) {
+        err.textContent = 'Адрес сервера должен начинаться с http:// или https://';
+        err.hidden = false;
+        return;
+      }
+      err.hidden = true;
+      state.base = base;
+      state.token = $('#set-token').value.trim();
+      state.forceDemo = $('#set-force-demo').checked;
+      saveSettings();
+      closeDialog($('#settings-dialog'));
+      toast('Подключаемся…');
+      boot().then(function () {
+        if (state.mode === 'demo') toast('Сервер не найден — открыт демо-режим', 'error');
+        else toast('Сервер найден: ' + (state.serverMode === 'docker' ? 'Docker подключён' : 'демо-режим сервера'));
+      });
+    });
+
+    $('#btn-reset-demo').addEventListener('click', function () {
+      store.del(LS_DEMO);
+      if (state.mode === 'server') {
+        toast('Демо-данные браузера сброшены. Записи сервера не затронуты');
+      } else {
+        state.instances = seedDemo();
+        persistDemo();
+        renderAll();
+        toast('Демо-данные сброшены');
+      }
+    });
+
+    $$('[data-close]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var dlg = b.closest('dialog');
+        if (dlg) closeDialog(dlg);
+      });
+    });
+
+    $$('dialog').forEach(function (dlg) {
+      dlg.addEventListener('click', function (ev) {
+        if (ev.target === dlg) closeDialog(dlg);
+      });
+      dlg.addEventListener('close', function () {
+        if (dlg.id === 'preview-dialog') {
+          if (previewTimer) { clearInterval(previewTimer); previewTimer = null; }
+          state.previewId = null;
+        }
+        if (dlg.id === 'delete-dialog') state.pendingDelete = null;
+      });
+    });
+  }
+
+  bindEvents();
+  boot();
+})();
+</script>
+</body>
+</html>
