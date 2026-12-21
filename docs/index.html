@@ -139,9 +139,9 @@ section{padding:44px 0 8px}
         <h1 id="h1">LikeMIG — твой <span class="grad">облачный ПК</span> в одном окне</h1>
         <p class="lead">Рабочий стол Ubuntu, браузер, терминал и файлы — на сервере, а не на твоём компьютере. Открывается с ПК и с телефона, ничего не весит локально. ПК можно создавать и удалять.</p>
         <div class="cta">
-          <a class="btn btn-primary" href="https://ominous-zebra-rr6xwwwjjxv3xxqv-3000.app.github.dev/" target="_blank" rel="noopener">Открыть мой ПК</a>
+          <a class="btn btn-primary" href="https://github.com/codespaces/new?hide_repo_select=true&amp;ref=main&amp;repo=LikeKprojects%2FLikeMIG" target="_blank" rel="noopener">Создать свой ПК бесплатно</a>
+          <a class="btn btn-ghost" href="https://ominous-zebra-rr6xwwwjjxv3xxqv-3000.app.github.dev/" target="_blank" rel="noopener">Открыть мой ПК</a>
           <a class="btn btn-ghost" href="https://ominous-zebra-rr6xwwwjjxv3xxqv-8080.app.github.dev/" target="_blank" rel="noopener">Панель ПК</a>
-          <a class="btn btn-ghost" href="https://github.com/codespaces/new?hide_repo_select=true&amp;ref=main&amp;repo=LikeKprojects%2FLikeMIG" target="_blank" rel="noopener">Создать свой ПК</a>
         </div>
         <div class="pills">
           <span class="pill">0 ₽ в пределах квоты GitHub</span>
@@ -182,7 +182,7 @@ you@likemig:~$ apt install chromium
         <div class="card"><div class="ic">F</div><h3>Файлы и программы</h3><p>Загружай файлы через панель «ФАЙЛЫ» в рабочем столе и ставь Linux-программы через <code>apt</code> или AppImage.</p></div>
         <div class="card"><div class="ic">M</div><h3>Несколько ПК</h3><p>В панели LikeMIG создавай новые ПК, запускай, останавливай и удаляй их. Каждый ПК — отдельный контейнер.</p></div>
         <div class="card"><div class="ic">P</div><h3>С ПК и телефона</h3><p>Одна HTTPS-ссылка открывается с любого устройства. На телефоне интерфейс адаптируется под сенсорный экран.</p></div>
-        <div class="card"><div class="ic">G</div><h3>Бесплатно</h3><p>Работает в пределах бесплатной квоты GitHub Codespaces: 120 core-hours (≈60 ч на 2 ядрах) и 15 ГБ в месяц.</p></div>
+        <div class="card"><div class="ic">G</div><h3>Бесплатно</h3><p>Работает в пределах бесплатной квоты GitHub Codespaces: 120 core-hours (≈60 ч на 2 ядрах или ≈30 ч на 4 ядрах) и 15 ГБ в месяц.</p></div>
       </div>
     </section>
 
@@ -191,18 +191,28 @@ you@likemig:~$ apt install chromium
       <p class="sec-p">Три шага — и у тебя свой рабочий стол.</p>
       <div class="steps">
         <div class="step"><h3>Открой или создай Codespace</h3><p>Нажми «Создать свой ПК» — откроется Codespace из репозитория LikeMIG. Или войди в уже созданный.</p></div>
-        <div class="step"><h3>Подожди 1–2 минуты</h3><p>Запустится webtop с Ubuntu XFCE. После простоя Codespace засыпает — просто открой его снова.</p></div>
+        <div class="step"><h3>Подожди 1–2 минуты</h3><p>Запустится webtop с Ubuntu XFCE. После 30 минут простоя Codespace засыпает: ссылки начинают писать «не найдено» — открой его снова на github.com/codespaces (Open in Browser) и подожди минуту.</p></div>
         <div class="step"><h3>Открой порт 3000</h3><p>Вкладка Ports → значок браузера у порта 3000. Панель нескольких ПК — порт 8080.</p></div>
       </div>
     </section>
 
     <section id="live" aria-labelledby="l-h">
       <h2 class="sec-h" id="l-h">Открыть прямо сейчас</h2>
-      <p class="sec-p">Ссылки на твой работающий ПК и панель управления ПК. Если Codespace не запущен, сначала открой его в GitHub Codespaces.</p>
+      <p class="sec-p">Ссылки на твой работающий ПК и панель управления ПК. Если ссылка пишет «не найдено» или не открывается — Codespace уснул (GitHub останавливает его после 30 минут простоя): открой github.com/codespaces, нажми у своего Codespace «Open in Browser», подожди 1–2 минуты и обнови ссылку.</p>
       <div class="live">
         <a href="https://ominous-zebra-rr6xwwwjjxv3xxqv-3000.app.github.dev/" target="_blank" rel="noopener"><span class="k">Рабочий стол</span><span class="v">Открыть мой ПК</span><span class="h">ominous-zebra-rr6xwww…-3000.app.github.dev</span></a>
         <a href="https://ominous-zebra-rr6xwwwjjxv3xxqv-8080.app.github.dev/" target="_blank" rel="noopener"><span class="k">Управление</span><span class="v">Панель ПК: создать / удалить</span><span class="h">ominous-zebra-rr6xwww…-8080.app.github.dev</span></a>
         <a href="https://github.com/LikeKprojects/LikeMIG" target="_blank" rel="noopener"><span class="k">Исходники</span><span class="v">github.com/LikeKprojects/LikeMIG</span><span class="h">MIT · форкни и разверни свой</span></a>
+      </div>
+    </section>
+
+    <section id="many" aria-labelledby="m-h">
+      <h2 class="sec-h" id="m-h">Для многих пользователей — бесплатно</h2>
+      <p class="sec-p">Сайт LikeMIG статический (GitHub Pages) и выдерживает сколько угодно посетителей. А рабочий стол у каждого — свой.</p>
+      <div class="cards">
+        <div class="card"><div class="ic">1</div><h3>Каждому — свой ПК</h3><p>Кнопка «Создать свой ПК бесплатно» открывает GitHub: посетитель входит в свой аккаунт и получает собственный бесплатный Codespace из LikeMIG. Ты за это не платишь.</p></div>
+        <div class="card"><div class="ic">2</div><h3>Скорость: 2, 4 или 8 ядер</h3><p>Бесплатная квота GitHub — 120 core-hours в месяц. 2 ядра = 60 ч (около 5 FPS), 4 ядра = 30 ч (вдвое быстрее, 16 ГБ), 8 ядер = 15 ч. Машину выбирают при создании Codespace.</p></div>
+        <div class="card"><div class="ic">3</div><h3>Почему нельзя «все на один ПК»</h3><p>Один бесплатный экземпляр — это 2–4 ядра и 8–16 ГБ без GPU. На нём комфортно работать одному. Для многих пользователей на одном сервере нужен платный VPS или GPU-сервер.</p></div>
       </div>
     </section>
 
@@ -211,11 +221,14 @@ you@likemig:~$ apt install chromium
       <div class="note">
         <h3>Что важно понимать заранее</h3>
         <ul>
-          <li><b>Видеокарты нет.</b> Бесплатный Codespace — это CPU-рабочий стол (2 ядра, 8 ГБ). Постоянного бесплатного облачного ПК с GPU не существует.</li>
-          <li><b>Квота GitHub.</b> На GitHub Free — 120 core-hours (≈60 ч на 2 ядрах) и 15 ГБ в месяц. Пока Codespace запущен, квота расходуется. Остановить: github.com/codespaces → «…» → Stop codespace.</li>
+          <li><b>Видеокарты нет.</b> Бесплатный Codespace — это CPU-рабочий стол (2–4 ядра, 8–16 ГБ). Постоянного бесплатного облачного ПК с GPU не существует.</li>
+          <li><b>Скорость.</b> 2 ядра и 8 ГБ без GPU — это около 5 FPS. При создании Codespace выбери 4-core (16 ГБ): будет вдвое быстрее, но квота 120 core-hours даст 30 ч в месяц вместо 60.</li>
+          <li><b>Codespace засыпает.</b> GitHub останавливает Codespace после ~30 минут простоя — тогда ссылки на ПК пишут «не найдено». Открой github.com/codespaces → «Open in Browser». В настройках GitHub (Settings → Codespaces) таймаут можно увеличить.</li>
+          <li><b>Квота GitHub.</b> На GitHub Free — 120 core-hours (≈60 ч на 2 ядрах или ≈30 ч на 4 ядрах) и 15 ГБ в месяц. Пока Codespace запущен, квота расходуется. Остановить: github.com/codespaces → «…» → Stop codespace.</li>
           <li><b>Codespace временный.</b> Важные файлы сохраняй в git или скачивай через панель «ФАЙЛЫ» — после удаления Codespace они пропадут.</li>
           <li><b>Windows .exe.</b> На Linux-столе программы для Windows не запускаются напрямую: только Linux-приложения (apt/AppImage) и частично через Wine. Для настоящей Windows нужен отдельный Windows-сервер.</li>
-          <li><b>Несколько ПК</b> в одном Codespace делят его 2 ядра и 8 ГБ. Порты держи приватными: внутри каждого ПК есть терминал с root.</li>
+          <li><b>Несколько ПК</b> в одном Codespace делят его ядра и память (у тебя 4 ядра и 16 ГБ). Порты держи приватными: внутри каждого ПК есть терминал с root.</li>
+          <li><b>Бесплатные альтернативы.</b> Oracle Cloud Always Free (Arm Ampere A1; для регистрации обычно нужна карта, без GPU) и Google Colab (бесплатный GPU, но сессионно, не для постоянного рабочего стола). Постоянный быстрый ПК для многих — только платный VPS/GPU-сервер.</li>
         </ul>
       </div>
     </section>

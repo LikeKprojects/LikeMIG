@@ -87,7 +87,7 @@ h1{margin:22px 0 6px;font-size:clamp(26px,4vw,38px);letter-spacing:-.02em;line-h
     <input id="name" type="text" maxlength="16" placeholder="имя ПК, например work" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Имя нового ПК">
     <button class="btn primary" type="submit" id="add">+ Создать ПК</button>
   </form>
-  <p class="hint" id="hint">Имя: 2–16 символов, латиница, цифры и дефис. Все ПК делят 2 ядра и 8 ГБ вашего Codespace (бесплатная квота GitHub). Порты держите приватными — в каждом ПК есть терминал с root.</p>
+  <p class="hint" id="hint">Имя: 2–16 символов, латиница, цифры и дефис. Все ПК делят ядра и память вашего Codespace (бесплатная квота GitHub). Порты держите приватными — в каждом ПК есть терминал с root.</p>
   <div class="grid" id="grid"></div>
   <div class="foot">LikeMIG · <a href="https://github.com/LikeKprojects/LikeMIG" target="_blank" rel="noopener">репозиторий</a> · панель работает внутри вашего Codespace</div>
 </div>
