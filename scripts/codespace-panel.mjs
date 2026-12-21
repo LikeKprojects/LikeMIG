@@ -246,6 +246,10 @@ async function createPc(rawName) {
   try {
     await docker(['run', '-d', '--name', PREFIX + name, '--shm-size=2g', '-p', port + ':3000',
       '-e', 'PUID=1000', '-e', 'PGID=1000', '-e', 'TZ=Europe/Moscow', '-e', 'LC_ALL=ru_RU.UTF-8',
+      '-e', 'SELKIES_ENCODER=h264enc', '-e', 'SELKIES_FRAMERATE=30,15-45', '-e', 'SELKIES_VIDEO_CRF=28,20-40',
+      '-e', 'SELKIES_CPU_ENCODE_THREADING=true|locked', '-e', 'SELKIES_AUDIO_ON_START=false',
+      '-e', 'NO_WEBCAM=true', '-e', 'NO_GAMEPAD=true',
+      '-e', 'SELKIES_UI_SIDEBAR_SHOW_WEBCAM=false', '-e', 'SELKIES_UI_SIDEBAR_SHOW_GAMEPADS=false',
       '-v', dir + ':/config', '--restart', 'unless-stopped', IMAGE]);
   } catch (e) {
     throw fail(500, 'Docker не смог запустить ПК: ' + String(e && e.message ? e.message : e).split('\n')[0]);

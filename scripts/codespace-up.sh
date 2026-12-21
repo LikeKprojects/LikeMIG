@@ -34,6 +34,15 @@ docker run -d --name "$NAME" \
   -e PUID=1000 -e PGID=1000 \
   -e TZ=Europe/Moscow \
   -e LC_ALL=ru_RU.UTF-8 \
+  -e SELKIES_ENCODER="h264enc" \
+  -e SELKIES_FRAMERATE="30,15-45" \
+  -e SELKIES_VIDEO_CRF="28,20-40" \
+  -e SELKIES_CPU_ENCODE_THREADING="true|locked" \
+  -e SELKIES_AUDIO_ON_START=false \
+  -e NO_WEBCAM=true \
+  -e NO_GAMEPAD=true \
+  -e SELKIES_UI_SIDEBAR_SHOW_WEBCAM=false \
+  -e SELKIES_UI_SIDEBAR_SHOW_GAMEPADS=false \
   -v "$DATA_DIR:/config" \
   --restart unless-stopped \
   "$IMAGE" >/dev/null
