@@ -15,6 +15,5 @@
       "onAutoForward": "ignore"
     }
   },
-  "postStartCommand": "bash scripts/codespace-up.sh",
-  "remoteUser": "vscode"
+  "postStartCommand": "bash scripts/codespace-up.sh"
 }
