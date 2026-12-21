@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LikeMIG — облачный ПК в браузере</title>
+<meta name="description" content="LikeMIG — личный облачный ПК: рабочий стол Ubuntu, браузер и терминал в одном окне браузера. Открывается с ПК и телефона, бесплатно в пределах квоты GitHub.">
+<meta name="theme-color" content="#05080f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c9cff'/%3E%3Cpath d='M9 21a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 20.4 11a4 4 0 0 1 .3 8z' fill='none' stroke='%23061021' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#05080f;--text:#eef2ff;--muted:#98a5c8;--dim:#6d7a9e;
+  --line:rgba(140,165,255,.14);--line2:rgba(140,165,255,.3);
+  --accent:#7c9cff;--accent2:#4fe0d0;--violet:#a78bfa;--ok:#3ddc97;--warn:#ffc857;--danger:#ff6b81;
+  --font:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono","Consolas","SFMono-Regular",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:var(--font);color:var(--text);line-height:1.55;background:
+  radial-gradient(1100px 620px at 88% -12%,rgba(124,156,255,.24),transparent 62%),
+  radial-gradient(900px 520px at -8% 22%,rgba(79,224,208,.12),transparent 58%),var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(140,165,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,165,255,.05) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 85% 55% at 50% 0%,#000 15%,transparent 78%);mask-image:radial-gradient(ellipse 85% 55% at 50% 0%,#000 15%,transparent 78%)}
+header,main,footer{position:relative;z-index:1}
+a{color:var(--accent2)}
+.wrap{width:min(1140px,100% - 32px);margin-inline:auto}
+.top{position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(140,165,255,.08);background:rgba(5,8,15,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:9px 0;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:750;font-size:20px;letter-spacing:-.01em}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#7c9cff,#4fe0d0);color:#061021;font-weight:800;font-size:17px}
+.brand b{color:#9db4ff}
+.nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.nav a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600}
+.nav a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:12px;border:1px solid transparent;font-size:14px;font-weight:650;line-height:1.2;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .15s,filter .15s,border-color .15s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{color:#041022;background:linear-gradient(135deg,#a8bcff,#6f92ff 46%,#4fe0d0 128%);box-shadow:0 10px 28px -12px rgba(124,156,255,.85)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-ghost{color:var(--text);background:rgba(124,156,255,.06);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--line2);background:rgba(124,156,255,.13)}
+.btn-sm{padding:8px 13px;font-size:13px;border-radius:10px}
+
+.hero{padding:44px 0 26px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:36px;align-items:center}
+.eyebrow{margin:0 0 12px;font-size:13px;font-weight:650;letter-spacing:.02em;color:var(--accent2)}
+h1{margin:0 0 14px;font-size:clamp(30px,4.4vw,52px);line-height:1.04;font-weight:750;letter-spacing:-.028em}
+.grad{background:linear-gradient(100deg,#b7c6ff 0%,#7c9cff 38%,#4fe0d0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0 0 20px;max-width:54ch;color:var(--muted);font-size:16px;line-height:1.6}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.pills{display:flex;flex-wrap:wrap;gap:7px}
+.pill{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;color:#b9e9e2;background:rgba(79,224,208,.08);border:1px solid rgba(79,224,208,.22)}
+.pill.warn{color:#ffe1a3;background:rgba(255,200,87,.08);border-color:rgba(255,200,87,.25)}
+
+.mock{border-radius:16px;overflow:hidden;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(21,31,60,.8),rgba(8,12,24,.95));box-shadow:0 30px 70px -30px rgba(0,0,0,.95),0 0 0 1px rgba(124,156,255,.06) inset;transform:rotate(-.6deg)}
+.mock-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:rgba(4,7,16,.7);border-bottom:1px solid rgba(140,165,255,.12);font-size:11.5px;color:#9fb0dd}
+.mock-bar i{width:8px;height:8px;border-radius:50%;background:#ff6b81;flex:none}
+.mock-bar i:nth-child(2){background:#ffc857}
+.mock-bar i:nth-child(3){background:#3ddc97}
+.mock-bar span{margin-left:8px;font-family:var(--mono);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mock-desk{position:relative;aspect-ratio:16/10;background:radial-gradient(120% 95% at 18% 0%,#22356f 0%,#0c1433 46%,#070b18 100%);padding:12px;display:flex;flex-direction:column;gap:10px}
+.mock-os{display:flex;justify-content:space-between;font-size:11px;color:#c9d4f8;padding:0 2px}
+.mock-win{flex:1;display:flex;gap:10px;min-height:0}
+.mw{flex:1;min-width:0;border-radius:9px;border:1px solid rgba(140,165,255,.2);background:rgba(8,13,28,.86);overflow:hidden}
+.mw.dark{background:rgba(4,7,15,.94)}
+.mw-t{display:flex;gap:4px;align-items:center;padding:6px 8px;font-size:10px;color:#b9c6ee;background:rgba(124,156,255,.08);border-bottom:1px solid rgba(140,165,255,.12)}
+.mw-t i{width:6px;height:6px;border-radius:50%;background:#ff6b81}
+.mw-t i:nth-child(2){background:#ffc857}
+.mw-t i:nth-child(3){background:#3ddc97}
+.mw-b{padding:9px 10px;font-size:11px;color:#a9b6da;line-height:1.5}
+.mw-b b{color:#eef2ff;font-size:12px}
+.mw-b code{display:block;font:10.5px/1.6 var(--mono);color:#a7f3d0;white-space:pre-wrap}
+.mock-dock{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);display:flex;gap:6px;padding:5px 8px;border-radius:11px;background:rgba(5,9,20,.78);border:1px solid rgba(140,165,255,.18)}
+.mock-dock span{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:10.5px;font-weight:750;color:#061021}
+.d1{background:linear-gradient(135deg,#9db4ff,#6f92ff)}
+.d2{background:linear-gradient(135deg,#4fe0d0,#37b6aa)}
+.d3{background:linear-gradient(135deg,#c4b5fd,#8b6cf0)}
+
+section{padding:44px 0 8px}
+.sec-h{margin:0 0 8px;font-size:clamp(23px,3vw,32px);letter-spacing:-.02em;font-weight:750}
+.sec-p{margin:0 0 24px;color:var(--muted);max-width:68ch;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.card{padding:18px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(21,31,60,.72),rgba(9,14,28,.88));min-width:0}
+.card .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:12px;font-size:16px;font-weight:750;color:#061021;background:linear-gradient(135deg,#9db4ff,#4fe0d0)}
+.card h3{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;counter-reset:st}
+.step{position:relative;padding:18px 18px 18px 60px;border-radius:16px;border:1px solid var(--line);background:rgba(10,16,32,.6)}
+.step::before{counter-increment:st;content:counter(st);position:absolute;left:16px;top:16px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:750 14px var(--mono);color:#061021;background:linear-gradient(135deg,#a8bcff,#4fe0d0)}
+.step h3{margin:0 0 5px;font-size:15.5px}
+.step p{margin:0;color:var(--muted);font-size:13.5px}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:6px}
+.live a{display:block;padding:16px 18px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(21,31,60,.78),rgba(9,14,28,.9));text-decoration:none;color:var(--text);transition:border-color .15s,transform .15s}
+.live a:hover{border-color:var(--line2);transform:translateY(-2px)}
+.live .k{display:block;font-size:12px;color:var(--dim);margin-bottom:4px}
+.live .v{display:block;font-weight:700;font-size:16px;color:#dfe7ff}
+.live .h{display:block;margin-top:5px;font:11.5px var(--mono);color:#9fb0dd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{margin:22px 0 0;padding:16px 18px;border-radius:16px;border:1px solid rgba(255,200,87,.28);background:rgba(255,200,87,.06)}
+.note h3{margin:0 0 8px;font-size:16px;color:#ffe1a3}
+.note ul{margin:0;padding-left:18px;color:#cfd6ee;font-size:13.5px;line-height:1.65}
+.note li{margin-bottom:5px}
+.note li b{color:#fff}
+.foot{margin-top:44px;border-top:1px solid rgba(140,165,255,.08);padding:26px 0 40px;color:var(--dim);font-size:12.5px}
+.foot-in{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.foot a{color:var(--accent2);text-decoration:none}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:24px;padding-top:30px}
+  .mock{transform:none;max-width:560px}
+  .nav a.hide-m{display:none}
+}
+@media (max-width:520px){
+  .top-in{min-height:56px}
+  .nav{gap:10px}
+  .mock-desk{aspect-ratio:4/3}
+  .mw.dark{display:none}
+  .step{padding:16px 16px 16px 16px}
+  .step::before{position:static;margin-bottom:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top"><span class="logo">L</span><span>Like<b>MIG</b></span></a>
+    <nav class="nav" aria-label="Навигация">
+      <a href="#features">Возможности</a>
+      <a href="#how" class="hide-m">Как начать</a>
+      <a href="#limits" class="hide-m">Ограничения</a>
+      <a class="btn btn-primary btn-sm" href="https://congenial-space-memory-r7vrqgg6gg6whxqq6-3000.app.github.dev/" target="_blank" rel="noopener">Открыть ПК</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <section class="hero" aria-labelledby="h1">
+      <div>
+        <p class="eyebrow">Личный облачный ПК в браузере</p>
+        <h1 id="h1">LikeMIG — твой <span class="grad">облачный ПК</span> в одном окне</h1>
+        <p class="lead">Рабочий стол Ubuntu, браузер, терминал и файлы — на сервере, а не на твоём компьютере. Открывается с ПК и с телефона, ничего не весит локально. ПК можно создавать и удалять.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://congenial-space-memory-r7vrqgg6gg6whxqq6-3000.app.github.dev/" target="_blank" rel="noopener">Открыть мой ПК</a>
+          <a class="btn btn-ghost" href="https://congenial-space-memory-r7vrqgg6gg6whxqq6-8080.app.github.dev/" target="_blank" rel="noopener">Панель ПК</a>
+          <a class="btn btn-ghost" href="https://github.com/codespaces/new?hide_repo_select=true&amp;ref=main&amp;repo=LikeKprojects%2FLikeMIG" target="_blank" rel="noopener">Создать свой ПК</a>
+        </div>
+        <div class="pills">
+          <span class="pill">0 ₽ в пределах квоты GitHub</span>
+          <span class="pill">С ПК и телефона</span>
+          <span class="pill">Несколько ПК: создать и удалить</span>
+          <span class="pill warn">Без GPU</span>
+        </div>
+      </div>
+
+      <div class="mock" role="img" aria-label="Так выглядит рабочий стол LikeMIG в браузере">
+        <div class="mock-bar"><i></i><i></i><i></i><span id="mock-url">your-codespace-3000.app.github.dev</span></div>
+        <div class="mock-desk">
+          <div class="mock-os"><span>Приложения</span><span id="mock-clock">12:00</span></div>
+          <div class="mock-win">
+            <div class="mw">
+              <div class="mw-t"><i></i><i></i><i></i>Добро пожаловать</div>
+              <div class="mw-b"><b>Привет, @you</b><br>Ubuntu XFCE · браузер · терминал<br>Это рабочий стол LikeMIG.</div>
+            </div>
+            <div class="mw dark">
+              <div class="mw-t"><i></i><i></i><i></i>Терминал</div>
+              <div class="mw-b"><code>you@likemig:~$ whoami
+you
+you@likemig:~$ apt install chromium
+Готово. Браузер установлен.</code></div>
+            </div>
+          </div>
+          <div class="mock-dock"><span class="d1">L</span><span class="d2">B</span><span class="d3">T</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" aria-labelledby="f-h">
+      <h2 class="sec-h" id="f-h">Что умеет LikeMIG</h2>
+      <p class="sec-p">Настоящий Linux-рабочий стол в окне браузера — и снаружи всё выглядит как обычный сайт.</p>
+      <div class="cards">
+        <div class="card"><div class="ic">L</div><h3>Ubuntu XFCE в браузере</h3><p>Настоящий рабочий стол с окнами, файлами и меню приложений. Открывается по ссылке с ПК или телефона.</p></div>
+        <div class="card"><div class="ic">B</div><h3>Браузер и терминал</h3><p>Chromium или Firefox внутри стола и доступ к интернету изнутри. Терминал — в меню «Приложения».</p></div>
+        <div class="card"><div class="ic">F</div><h3>Файлы и программы</h3><p>Загружай файлы через панель «ФАЙЛЫ» в рабочем столе и ставь Linux-программы через <code>apt</code> или AppImage.</p></div>
+        <div class="card"><div class="ic">M</div><h3>Несколько ПК</h3><p>В панели LikeMIG создавай новые ПК, запускай, останавливай и удаляй их. Каждый ПК — отдельный контейнер.</p></div>
+        <div class="card"><div class="ic">P</div><h3>С ПК и телефона</h3><p>Одна HTTPS-ссылка открывается с любого устройства. На телефоне интерфейс адаптируется под сенсорный экран.</p></div>
+        <div class="card"><div class="ic">G</div><h3>Бесплатно</h3><p>Работает в пределах бесплатной квоты GitHub Codespaces: 120 core-hours (≈60 ч на 2 ядрах) и 15 ГБ в месяц.</p></div>
+      </div>
+    </section>
+
+    <section id="how" aria-labelledby="h-h">
+      <h2 class="sec-h" id="h-h">Как начать</h2>
+      <p class="sec-p">Три шага — и у тебя свой рабочий стол.</p>
+      <div class="steps">
+        <div class="step"><h3>Открой или создай Codespace</h3><p>Нажми «Создать свой ПК» — откроется Codespace из репозитория LikeMIG. Или войди в уже созданный.</p></div>
+        <div class="step"><h3>Подожди 1–2 минуты</h3><p>Запустится webtop с Ubuntu XFCE. После простоя Codespace засыпает — просто открой его снова.</p></div>
+        <div class="step"><h3>Открой порт 3000</h3><p>Вкладка Ports → значок браузера у порта 3000. Панель нескольких ПК — порт 8080.</p></div>
+      </div>
+    </section>
+
+    <section id="live" aria-labelledby="l-h">
+      <h2 class="sec-h" id="l-h">Открыть прямо сейчас</h2>
+      <p class="sec-p">Ссылки на твой работающий ПК и панель управления ПК. Если Codespace не запущен, сначала открой его в GitHub Codespaces.</p>
+      <div class="live">
+        <a href="https://congenial-space-memory-r7vrqgg6gg6whxqq6-3000.app.github.dev/" target="_blank" rel="noopener"><span class="k">Рабочий стол</span><span class="v">Открыть мой ПК</span><span class="h">congenial-space-memory-…-3000.app.github.dev</span></a>
+        <a href="https://congenial-space-memory-r7vrqgg6gg6whxqq6-8080.app.github.dev/" target="_blank" rel="noopener"><span class="k">Управление</span><span class="v">Панель ПК: создать / удалить</span><span class="h">congenial-space-memory-…-8080.app.github.dev</span></a>
+        <a href="https://github.com/LikeKprojects/LikeMIG" target="_blank" rel="noopener"><span class="k">Исходники</span><span class="v">github.com/LikeKprojects/LikeMIG</span><span class="h">MIT · форкни и разверни свой</span></a>
+      </div>
+    </section>
+
+    <section id="limits" aria-labelledby="lim-h">
+      <h2 class="sec-h" id="lim-h">Честно об ограничениях</h2>
+      <div class="note">
+        <h3>Что важно понимать заранее</h3>
+        <ul>
+          <li><b>Видеокарты нет.</b> Бесплатный Codespace — это CPU-рабочий стол (2 ядра, 8 ГБ). Постоянного бесплатного облачного ПК с GPU не существует.</li>
+          <li><b>Квота GitHub.</b> На GitHub Free — 120 core-hours (≈60 ч на 2 ядрах) и 15 ГБ в месяц. Пока Codespace запущен, квота расходуется. Остановить: github.com/codespaces → «…» → Stop codespace.</li>
+          <li><b>Codespace временный.</b> Важные файлы сохраняй в git или скачивай через панель «ФАЙЛЫ» — после удаления Codespace они пропадут.</li>
+          <li><b>Windows .exe.</b> На Linux-столе программы для Windows не запускаются напрямую: только Linux-приложения (apt/AppImage) и частично через Wine. Для настоящей Windows нужен отдельный Windows-сервер.</li>
+          <li><b>Несколько ПК</b> в одном Codespace делят его 2 ядра и 8 ГБ. Порты держи приватными: внутри каждого ПК есть терминал с root.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>LikeMIG — открытый проект. Код: <a href="https://github.com/LikeKprojects/LikeMIG" target="_blank" rel="noopener">LikeKprojects/LikeMIG</a> · лицензия MIT</span>
+    <span>Сделано на webtop (LinuxServer.io) + GitHub Codespaces</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  function tick(){
+    var el = document.getElementById('mock-clock');
+    if (!el) return;
+    try { el.textContent = new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}); } catch (e) {}
+  }
+  tick();
+  setInterval(tick, 30000);
+})();
+</script>
+</body>
+</html>

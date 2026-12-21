@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Самодостаточный smoke-тест CloudPC: без внешних библиотек и без Docker.
+// Самодостаточный smoke-тест LikeMIG: без внешних библиотек и без Docker.
 // Запускает server.mjs в demo-режиме на свободном порту с временной папкой данных.
 
 import { spawn } from 'node:child_process';

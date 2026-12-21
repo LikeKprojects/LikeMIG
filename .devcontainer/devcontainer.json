@@ -1,18 +1,35 @@
 {
-  "name": "CloudPC — бесплатный webtop в Codespaces",
+  "name": "LikeMIG — бесплатный webtop в Codespaces",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
   "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/node:1": {}
   },
-  "forwardPorts": [3000, 3001],
+  "forwardPorts": [3000, 3002, 3004, 3006, 3008, 8080],
   "portsAttributes": {
     "3000": {
-      "label": "CloudPC — рабочий стол (открыть в браузере)",
+      "label": "LikeMIG — основной ПК",
       "onAutoForward": "notify"
     },
-    "3001": {
-      "label": "CloudPC — HTTPS напрямую",
-      "onAutoForward": "ignore"
+    "3002": {
+      "label": "LikeMIG — ПК 2",
+      "onAutoForward": "silent"
+    },
+    "3004": {
+      "label": "LikeMIG — ПК 3",
+      "onAutoForward": "silent"
+    },
+    "3006": {
+      "label": "LikeMIG — ПК 4",
+      "onAutoForward": "silent"
+    },
+    "3008": {
+      "label": "LikeMIG — ПК 5",
+      "onAutoForward": "silent"
+    },
+    "8080": {
+      "label": "LikeMIG — панель ПК",
+      "onAutoForward": "notify"
     }
   },
   "postStartCommand": "bash scripts/codespace-up.sh"

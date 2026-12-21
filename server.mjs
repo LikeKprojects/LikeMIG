@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// CloudPC — панель управления персональными облачными ПК (веб-десктоп в браузере).
+// LikeMIG — панель управления персональными облачными ПК (веб-десктоп в браузере).
 // Единый сервер без внешних зависимостей: статика из web/ + API /api/* + Docker CLI.
 
 import http from 'node:http';
@@ -684,7 +684,7 @@ async function main() {
   server.listen(PORT, HOST, () => {
     const addr = server.address();
     const actualPort = typeof addr === 'object' && addr ? addr.port : PORT;
-    log(`CloudPC v${VERSION} запущен: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${actualPort} (режим: ${mode})`);
+    log(`LikeMIG v${VERSION} запущен: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${actualPort} (режим: ${mode})`);
   });
 }
 

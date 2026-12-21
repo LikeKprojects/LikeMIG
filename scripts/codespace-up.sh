@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CloudPC: бесплатный персональный веб-десктоп в GitHub Codespaces.
+# LikeMIG: бесплатный персональный веб-десктоп в GitHub Codespaces.
 # Запускает webtop (Ubuntu XFCE) внутри Docker-in-Docker Codespace.
 # Порт 3000 (HTTP) проксируется Codespaces как HTTPS-ссылка вида
 # https://<codespace>-3000.app.github.dev — её и нужно открыть в браузере.
@@ -13,7 +13,7 @@ IMAGE="${CLOUDPC_IMAGE:-lscr.io/linuxserver/webtop:ubuntu-xfce}"
 NAME="cloudpc-webtop"
 DATA_DIR="$PWD/.codespace-data"
 
-echo "==> CloudPC: ждём Docker в Codespace..."
+echo "==> LikeMIG: ждём Docker в Codespace..."
 for _ in $(seq 1 45); do
   if docker info >/dev/null 2>&1; then break; fi
   sleep 2
@@ -38,13 +38,22 @@ docker run -d --name "$NAME" \
   --restart unless-stopped \
   "$IMAGE" >/dev/null
 
+# Панель нескольких ПК (порт 8080) — если в образе есть Node
+if command -v node >/dev/null 2>&1; then
+  pkill -f codespace-panel.mjs >/dev/null 2>&1 || true
+  nohup node "$PWD/scripts/codespace-panel.mjs" > "$DATA_DIR/panel.log" 2>&1 &
+fi
+
 echo
 echo "======================================================================"
-echo " CloudPC готов."
+echo " LikeMIG готов."
 echo " 1) Откройте вкладку Ports (рядом с Terminal)."
 echo " 2) Нажмите на значок браузера у порта 3000."
 echo "    Получится ссылка https://<имя-codespace>-3000.app.github.dev"
 echo " 3) Рабочий стол откроется сразу: доступ к порту даёт ваш аккаунт GitHub."
+echo " 4) Несколько ПК: панель на порту 8080 —"
+echo "    https://<имя-codespace>-8080.app.github.dev"
+echo "    (если Node ещё не установлен в образе, панель не запустится — см. README)"
 echo
 echo " Держите порт 3000 приватным (не переключайте на Public):"
 echo " у webtop есть терминал с root внутри контейнера."
