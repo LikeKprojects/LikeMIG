@@ -38,10 +38,19 @@ docker run -d --name "$NAME" \
   --restart unless-stopped \
   "$IMAGE" >/dev/null
 
-# Панель нескольких ПК (порт 8080) — если в образе есть Node
-if command -v node >/dev/null 2>&1; then
+# Панель нескольких ПК (порт 8080). В postStartCommand PATH может не содержать
+# nvm-node, поэтому ищем node и в стандартных местах установки feature node.
+NODE_BIN="$(command -v node 2>/dev/null || true)"
+if [ -z "$NODE_BIN" ]; then
+  for c in /usr/local/share/nvm/current/bin/node /usr/local/share/nvm/versions/node/*/bin/node /usr/local/bin/node /usr/bin/node; do
+    if [ -x "$c" ]; then NODE_BIN="$c"; break; fi
+  done
+fi
+if [ -n "$NODE_BIN" ]; then
   pkill -f codespace-panel.mjs >/dev/null 2>&1 || true
-  nohup node "$PWD/scripts/codespace-panel.mjs" > "$DATA_DIR/panel.log" 2>&1 &
+  nohup "$NODE_BIN" "$PWD/scripts/codespace-panel.mjs" > "$DATA_DIR/panel.log" 2>&1 &
+else
+  echo "Node не найден — панель на порту 8080 не запущена." >&2
 fi
 
 echo
