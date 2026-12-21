@@ -198,7 +198,7 @@ you@likemig:~$ apt install chromium
 
     <section id="live" aria-labelledby="l-h">
       <h2 class="sec-h" id="l-h">Открыть прямо сейчас</h2>
-      <p class="sec-p">Ссылки на твой работающий ПК и панель управления ПК. Если ссылка пишет «не найдено» или не открывается — Codespace уснул (GitHub останавливает его после 30 минут простоя): открой github.com/codespaces, нажми у своего Codespace «Open in Browser», подожди 1–2 минуты и обнови ссылку.</p>
+      <p class="sec-p">Ссылки на работающий ПК и панель управления ПК. Открываются с ПК и телефона без входа в GitHub — порты 3000 и 8080 сделаны публичными. Если ссылка пишет «не найдено» или не открывается — Codespace уснул (GitHub останавливает его после 30 минут простоя): открой github.com/codespaces, нажми у своего Codespace «Open in Browser», подожди 1–2 минуты и обнови ссылку.</p>
       <div class="live">
         <a href="https://laughing-space-cod-xrq97wwvj7vxfp64q-3000.app.github.dev/" target="_blank" rel="noopener"><span class="k">Рабочий стол</span><span class="v">Открыть мой ПК</span><span class="h">laughing-space-cod-xr…-3000.app.github.dev</span></a>
         <a href="https://laughing-space-cod-xrq97wwvj7vxfp64q-8080.app.github.dev/" target="_blank" rel="noopener"><span class="k">Управление</span><span class="v">Панель ПК: создать / удалить</span><span class="h">laughing-space-cod-xr…-8080.app.github.dev</span></a>
@@ -210,7 +210,7 @@ you@likemig:~$ apt install chromium
       <h2 class="sec-h" id="m-h">Для многих пользователей — бесплатно</h2>
       <p class="sec-p">Сайт LikeMIG статический (GitHub Pages) и выдерживает сколько угодно посетителей. А рабочий стол у каждого — свой.</p>
       <div class="cards">
-        <div class="card"><div class="ic">1</div><h3>Каждому — свой ПК</h3><p>Кнопка «Создать свой ПК бесплатно» открывает GitHub: посетитель входит в свой аккаунт и получает собственный бесплатный Codespace из LikeMIG. Ты за это не платишь.</p></div>
+        <div class="card"><div class="ic">1</div><h3>Каждому — свой ПК</h3><p>Кнопка «Создать свой ПК бесплатно» открывает GitHub: посетитель входит в свой аккаунт и получает собственный бесплатный Codespace из LikeMIG. А можно просто открыть ссылку «Открыть мой ПК» — она работает с телефона и без входа в GitHub.</p></div>
         <div class="card"><div class="ic">2</div><h3>Скорость: 2, 4 или 8 ядер</h3><p>Бесплатная квота GitHub — 120 core-hours в месяц. 2 ядра = 60 ч (около 5 FPS), 4 ядра = 30 ч (вдвое быстрее, 16 ГБ), 8 ядер = 15 ч. Машину выбирают при создании Codespace.</p></div>
         <div class="card"><div class="ic">3</div><h3>Почему нельзя «все на один ПК»</h3><p>Один бесплатный экземпляр — это 2–4 ядра и 8–16 ГБ без GPU. На нём комфортно работать одному. Для многих пользователей на одном сервере нужен платный VPS или GPU-сервер.</p></div>
       </div>
@@ -227,7 +227,7 @@ you@likemig:~$ apt install chromium
           <li><b>Квота GitHub.</b> На GitHub Free — 120 core-hours (≈60 ч на 2 ядрах или ≈30 ч на 4 ядрах) и 15 ГБ в месяц. Пока Codespace запущен, квота расходуется. Остановить: github.com/codespaces → «…» → Stop codespace.</li>
           <li><b>Codespace временный.</b> Важные файлы сохраняй в git или скачивай через панель «ФАЙЛЫ» — после удаления Codespace они пропадут.</li>
           <li><b>Windows .exe.</b> На Linux-столе программы для Windows не запускаются напрямую: только Linux-приложения (apt/AppImage) и частично через Wine. Для настоящей Windows нужен отдельный Windows-сервер.</li>
-          <li><b>Несколько ПК</b> в одном Codespace делят его ядра и память (у тебя 4 ядра и 16 ГБ). Порты держи приватными: внутри каждого ПК есть терминал с root.</li>
+          <li><b>Несколько ПК</b> в одном Codespace делят его ядра и память (у тебя 4 ядра и 16 ГБ). Порт 3000 (рабочий стол) и 8080 (панель ПК) открыты всем, кто знает ссылку, без входа в GitHub. Вернуть приватность: в VS Code вкладка «Порты» → правый клик по порту → «Видимость порта» → Private.</li>
           <li><b>Бесплатные альтернативы.</b> Oracle Cloud Always Free (Arm Ampere A1; для регистрации обычно нужна карта, без GPU) и Google Colab (бесплатный GPU, но сессионно, не для постоянного рабочего стола). Постоянный быстрый ПК для многих — только платный VPS/GPU-сервер.</li>
         </ul>
       </div>
