@@ -28,9 +28,8 @@ docker rm -f "$NAME" >/dev/null 2>&1 || true
 
 echo "==> Запускаем webtop (в первый раз образ скачивается несколько минут)..."
 docker run -d --name "$NAME" \
+  --network host \
   --shm-size=2g \
-  -p 3000:3000 \
-  -p 3001:3001 \
   -e PUID=1000 -e PGID=1000 \
   -e TZ=Europe/Moscow \
   -e LC_ALL=ru_RU.UTF-8 \
