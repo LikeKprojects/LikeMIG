@@ -17,6 +17,7 @@ const MAX = Number(process.env.PCS_MAX || 5);
 const PORT_START = Number(process.env.PCS_PORT_START || 3000);
 const PORT_STEP = Number(process.env.PCS_PORT_STEP || 2);
 const PREFIX = 'cloudpc-';
+const AGENT_TOKEN = process.env.LK_AGENT_TOKEN || '';
 const DATA_ROOT = path.join(process.cwd(), '.codespace-data', 'pcs');
 const PORTS = Array.from({ length: MAX }, (_, i) => PORT_START + i * PORT_STEP);
 
@@ -288,7 +289,10 @@ function send(res, code, obj) {
   res.writeHead(code, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff'
+    'X-Content-Type-Options': 'nosniff',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
   });
   res.end(JSON.stringify(obj));
 }
@@ -299,7 +303,7 @@ function readBody(req) {
     const chunks = [];
     req.on('data', (c) => {
       size += c.length;
-      if (size > 16384) { reject(fail(413, 'Слишком большой запрос.')); req.destroy(); return; }
+      if (size > 524288) { reject(fail(413, 'Слишком большой запрос.')); req.destroy(); return; }
       chunks.push(c);
     });
     req.on('end', () => {
@@ -310,10 +314,125 @@ function readBody(req) {
   });
 }
 
+async function pcContainer() {
+  try {
+    const out = await docker(['ps', '--format', '{{.Names}}']);
+    const names = out.split(/\r?\n/).filter(function (n) { return n && n.indexOf(PREFIX) === 0; });
+    if (!names.length) return '';
+    return names.indexOf('cloudpc-webtop') !== -1 ? 'cloudpc-webtop' : names[0];
+  } catch (e) { return ''; }
+}
+
+async function dockerRaw(args, timeout) {
+  try {
+    const { stdout, stderr } = await execFileAsync('docker', args, { timeout: timeout || 120000, maxBuffer: 4 * 1024 * 1024 });
+    return { code: 0, stdout: String(stdout || ''), stderr: String(stderr || '') };
+  } catch (e) {
+    return { code: typeof e.code === 'number' ? e.code : 1, stdout: String((e && e.stdout) || ''), stderr: String((e && e.stderr) || (e && e.message) || '') };
+  }
+}
+
+function pcPath(p) {
+  let s = String(p || '').replace(/\\/g, '/').trim().replace(/^\.?\//, '');
+  if (!s) return '/config/Documents/LK-Agent';
+  if (s.indexOf('..') !== -1) throw new Error('Путь с .. запрещён');
+  if (/^Desktop(\/|$)/i.test(s)) return '/config/Desktop' + s.slice(7);
+  if (/^Documents(\/|$)/i.test(s)) return '/config/Documents' + s.slice(9);
+  if (/^Downloads(\/|$)/i.test(s)) return '/config/Downloads' + s.slice(9);
+  if (/^config(\/|$)/.test(s)) return '/' + s;
+  return '/config/Documents/LK-Agent/' + s;
+}
+
+async function runCloudAgent(tool, a) {
+  const container = await pcContainer();
+  if (!container) return { ok: false, error: 'Облачный ПК не запущен. Откройте панель LikeMIG и создайте/запустите ПК.' };
+  async function execScript(script, env, timeout) {
+    const args = ['exec'];
+    Object.keys(env || {}).forEach(function (k) { args.push('-e', k + '=' + env[k]); });
+    args.push(container, 'bash', '-c', script);
+    return dockerRaw(args, timeout);
+  }
+  try {
+    if (tool === 'sys') {
+      const r = await dockerRaw(['exec', container, 'bash', '-c', 'echo "$HOSTNAME"; uname -sr; id -un'], 20000);
+      return { ok: true, cloud: true, host: 'LikeMIG Cloud PC', platform: 'linux', cwd: '/config/Documents/LK-Agent', info: r.stdout.trim().slice(0, 500) };
+    }
+    if (tool === 'shell') {
+      const cmd = String(a.command || '').trim();
+      if (!cmd) return { ok: false, error: 'Не указан command' };
+      const r = await execScript('cd /config 2>/dev/null || cd /; bash -c "$CMD"', { CMD: cmd }, 120000);
+      return { ok: r.code === 0, status: r.code, stdout: r.stdout.slice(0, 8000), stderr: r.stderr.slice(0, 2000) };
+    }
+    if (tool === 'fs.list') {
+      const dir = pcPath(a.path);
+      const r = await execScript('cd "$P" 2>/dev/null || { echo __NODIR__; exit 0; }; for f in * .[!.]*; do [ -e "$f" ] || continue; if [ -d "$f" ]; then t=d; else t=f; fi; sz=$(stat -c %s "$f" 2>/dev/null || echo 0); printf "%s\\t%s\\t%s\\n" "$t" "$f" "$sz"; done', { P: dir }, 20000);
+      if (r.stdout.indexOf('__NODIR__') !== -1) return { ok: false, error: 'Папка не найдена: ' + dir };
+      const items = r.stdout.split('\n').filter(Boolean).map(function (l) { const q = l.split('\t'); return { name: q[1], dir: q[0] === 'd', size: Number(q[2]) || 0 }; });
+      return { ok: true, path: dir, items: items };
+    }
+    if (tool === 'fs.read') {
+      const file = pcPath(a.path);
+      const r = await execScript('cat -- "$P" 2>/dev/null | head -c 20000', { P: file }, 20000);
+      return { ok: true, path: file, content: r.stdout.slice(0, 20000) };
+    }
+    if (tool === 'fs.write') {
+      const file = pcPath(a.path);
+      const content = String(a.content == null ? '' : a.content);
+      const r = await execScript('mkdir -p "$(dirname "$P")" && printf "%s" "$C" | base64 -d > "$P" && stat -c %s "$P"', { P: file, C: Buffer.from(content, 'utf8').toString('base64') }, 30000);
+      if (r.code !== 0) return { ok: false, error: r.stderr.slice(0, 500) || 'Не удалось записать файл' };
+      return { ok: true, path: file, size: Number(r.stdout.trim()) || content.length };
+    }
+    if (tool === 'fs.mkdir') {
+      const dir = pcPath(a.path);
+      const r = await execScript('mkdir -p -- "$P"', { P: dir }, 20000);
+      return r.code === 0 ? { ok: true, path: dir } : { ok: false, error: r.stderr.slice(0, 500) };
+    }
+    if (tool === 'fs.delete') {
+      const target = pcPath(a.path);
+      const r = await execScript('rm -rf -- "$P"', { P: target }, 20000);
+      return r.code === 0 ? { ok: true, deleted: target } : { ok: false, error: r.stderr.slice(0, 500) };
+    }
+    if (tool === 'http') {
+      const url = String(a.url || '');
+      if (!/^https?:\/\//i.test(url)) return { ok: false, error: 'Некорректный URL' };
+      const resp = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      const text = (await resp.text()).slice(0, 12000);
+      return { ok: true, status: resp.status, contentType: resp.headers.get('content-type') || '', bytes: text.length, text: text };
+    }
+    if (tool === 'search') {
+      const q = String(a.query || '').trim();
+      if (!q) return { ok: false, error: 'Пустой запрос' };
+      const resp = await fetch('https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(q) + '&format=json&srlimit=5', { headers: { 'User-Agent': 'LikeEF-Cloud/1.0' }, signal: AbortSignal.timeout(10000) });
+      const d = await resp.json();
+      const results = ((d.query && d.query.search) || []).map(function (it) { return { title: it.title, url: 'https://ru.wikipedia.org/wiki/' + encodeURIComponent(String(it.title).replace(/ /g, '_')), snippet: String(it.snippet || '').replace(/<[^>]+>/g, '').slice(0, 300) }; });
+      return { ok: true, query: q, results: results };
+    }
+    return { ok: false, error: 'Неизвестный инструмент: ' + tool };
+  } catch (e) {
+    return { ok: false, error: String((e && e.message) || e) };
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
     const p = u.pathname;
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Max-Age': '86400' });
+      res.end();
+      return;
+    }
+    if (req.method === 'GET' && p === '/health') {
+      send(res, 200, { ok: true, version: 'cloud-agent-1', os: 'linux', dotnet: null, python: 'python3', pyinstaller: null, java: null, cloud: true });
+      return;
+    }
+    if (req.method === 'POST' && p.indexOf('/agent/') === 0) {
+      if (!AGENT_TOKEN) { send(res, 503, { ok: false, error: 'Облачный агент выключен: задайте LK_AGENT_TOKEN в Codespace.' }); return; }
+      if (String(req.headers['authorization'] || '') !== 'Bearer ' + AGENT_TOKEN) { send(res, 401, { ok: false, error: 'Неверный токен облачного агента.' }); return; }
+      const ab = await readBody(req);
+      send(res, 200, await runCloudAgent(p.slice('/agent/'.length), ab));
+      return;
+    }
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(PAGE);
